@@ -8,11 +8,14 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildBundlesContent, computeChecksums } from "./build.mjs";
+import { comparePNGs } from "./visual_diff.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const writeScreenshots = process.argv.includes("--write-screenshots");
 const skipBrowser = process.argv.includes("--skip-browser");
 const requireExternalValidators = process.env.MONOGRAPH_UI_REQUIRE_VALIDATORS === "1";
+const maxBlockDiffPct = Number(process.env.MONOGRAPH_UI_MAX_BLOCK_DIFF_PCT ?? "1.5");
+const maxPixelDiffPct = Number(process.env.MONOGRAPH_UI_MAX_PIXEL_DIFF_PCT ?? "4.5");
 
 function assert(cond, msg) {
   if (!cond) {
@@ -98,7 +101,7 @@ function runStaticAudits() {
   assert(consoleRaw.includes("pointer: coarse"), "console.css missing coarse-pointer >= 44px touch ergonomics");
 
   // Node syntax validation on repo scripts.
-  for (const script of ["scripts/build.mjs", "scripts/verify.mjs"]) {
+  for (const script of ["scripts/build.mjs", "scripts/verify.mjs", "scripts/visual_diff.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(ROOT, script)], { stdio: "pipe" });
   }
 
@@ -204,9 +207,12 @@ class CDPClient {
     if (res.exceptionDetails) throw new Error(JSON.stringify(res.exceptionDetails));
     return res.result?.value;
   }
-  async screenshot(filePath) {
+  async screenshotBuffer() {
     const { data } = await this.send("Page.captureScreenshot", { format: "png" });
-    fs.writeFileSync(filePath, Buffer.from(data, "base64"));
+    return Buffer.from(data, "base64");
+  }
+  async screenshot(filePath) {
+    fs.writeFileSync(filePath, await this.screenshotBuffer());
   }
 }
 
@@ -378,9 +384,32 @@ async function runBrowserQA() {
     await cdp.send("Runtime.enable");
 
     const results = [];
+    const visualDiffs = [];
     let minContrastOverall = 21;
     let printChecks = 0;
     let scaleChecks = 0;
+
+    const verifyOrWriteShot = async (filename) => {
+      const shotPath = path.join(outDir, filename);
+      const actualBuf = await cdp.screenshotBuffer();
+      if (writeScreenshots) {
+        fs.writeFileSync(shotPath, actualBuf);
+        return;
+      }
+      assert(fs.existsSync(shotPath), `missing baseline screenshot docs/screenshots/${filename}`);
+      const baselineBuf = fs.readFileSync(shotPath);
+      const diff = comparePNGs(baselineBuf, actualBuf);
+      visualDiffs.push({ file: filename, ...diff });
+      assert(diff.widthMatch, `visual regression in ${filename}: size changed (${diff.baseSize} -> ${diff.currSize})`);
+      assert(
+        diff.blockDiffPct <= maxBlockDiffPct,
+        `visual regression in ${filename}: blockDiffPct=${diff.blockDiffPct}% > ${maxBlockDiffPct}% (pixelDiffPct=${diff.pixelDiffPct}%)`
+      );
+      assert(
+        diff.pixelDiffPct <= maxPixelDiffPct,
+        `visual regression in ${filename}: pixelDiffPct=${diff.pixelDiffPct}% > ${maxPixelDiffPct}% (blockDiffPct=${diff.blockDiffPct}%)`
+      );
+    };
 
     for (const c of checks) {
       await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
@@ -417,8 +446,8 @@ async function runBrowserQA() {
         if (audit.minRatio < minContrastOverall) minContrastOverall = audit.minRatio;
       }
 
-      if (writeScreenshots && c.out) {
-        await cdp.screenshot(path.join(outDir, c.out));
+      if (c.out) {
+        await verifyOrWriteShot(c.out);
       }
 
       // Layer 5a: Print media pure #000000 ink verification (both light and dark themes).
@@ -438,8 +467,8 @@ async function runBrowserQA() {
             pillColor: pill ? getComputedStyle(pill).color : "rgb(0, 0, 0)",
           };
         })()`);
-        if (writeScreenshots && c.printOut) {
-          await cdp.screenshot(path.join(outDir, c.printOut));
+        if (c.printOut) {
+          await verifyOrWriteShot(c.printOut);
         }
         await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
         assert(printState.bodyBg === "rgb(255, 255, 255)", `${c.url} print bg must be pure white, got ${printState.bodyBg}`);
@@ -469,7 +498,7 @@ async function runBrowserQA() {
     }
     assert(cdp.consoleErrors.length === 0, `unexpected browser exceptions: ${cdp.consoleErrors.join("; ")}`);
     ws.close();
-    return { checks: results.length, minContrastRatio: minContrastOverall, printChecks, scaleChecks };
+    return { checks: results.length, minContrastRatio: minContrastOverall, printChecks, scaleChecks, visualDiffs };
   } finally {
     if (chrome) chrome.kill("SIGTERM");
     server.close();

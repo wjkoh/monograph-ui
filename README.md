@@ -125,7 +125,7 @@ The six-layer verifier enforces:
 3. **W3C HTML5 and ARIA landmarks:** Enforces `vnu --Werror`, single `<main id="main-content">`, skip-to-content links, `aria-current="page"`, unique IDs, `<label for>` matching, and zero inline styles or scripts.
 4. **Computed WCAG 2.1 AA contrast:** Evaluates real rendered foreground and background luminance across both light and obsidian dark themes (`>= 4.5:1` normal text, `>= 3.0:1` large text).
 5. **Monochrome print and readability scale:** Verifies `@media print` renders pure `rgb(0, 0, 0)` on `rgb(255, 255, 255)` with navigation hidden, and `html.text-scale-lg` scales 115% with zero overflow.
-6. **Responsive visual QA:** Verifies zero horizontal overflow (`scrollWidth <= clientWidth`), loaded self-hosted fonts, and zero browser exceptions across 11 desktop and 390px mobile checks.
+6. **Visual QA and Regression Diffing:** Verifies zero horizontal overflow (`scrollWidth <= clientWidth`), loaded self-hosted fonts, zero browser exceptions across 11 desktop and 390px mobile checks, and zero-dependency PNG pixel plus 8x8 perceptual block-diff thresholds against all seven baseline screenshots in `docs/screenshots/`.
 
 To regenerate all screenshots under `docs/screenshots/`:
 
