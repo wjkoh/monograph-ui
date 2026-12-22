@@ -14,8 +14,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const writeScreenshots = process.argv.includes("--write-screenshots");
 const skipBrowser = process.argv.includes("--skip-browser");
 const requireExternalValidators = process.env.MONOGRAPH_UI_REQUIRE_VALIDATORS === "1";
-const maxBlockDiffPct = Number(process.env.MONOGRAPH_UI_MAX_BLOCK_DIFF_PCT ?? "3.0");
-const maxPixelDiffPct = Number(process.env.MONOGRAPH_UI_MAX_PIXEL_DIFF_PCT ?? "5.0");
+const isSameBaselineOS = process.platform === "darwin";
+const maxBlockDiffPct = Number(process.env.MONOGRAPH_UI_MAX_BLOCK_DIFF_PCT ?? (isSameBaselineOS ? "0.5" : "8.5"));
+const maxPixelDiffPct = Number(process.env.MONOGRAPH_UI_MAX_PIXEL_DIFF_PCT ?? (isSameBaselineOS ? "0.5" : "6.5"));
 
 function assert(cond, msg) {
   if (!cond) {
