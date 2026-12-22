@@ -28,7 +28,7 @@ jobs:
       - name: Install W3C Nu HTML5 Checker (vnu)
         run: |
           mkdir -p /tmp/vnu
-          curl -fsSL -o /tmp/vnu/vnu.jar https://github.com/validator/validator/releases/download/20.6.30/vnu.jar
+          curl -fsSL -o /tmp/vnu/vnu.jar https://github.com/validator/validator/releases/download/latest/vnu.jar
           echo "VNU_JAR=/tmp/vnu/vnu.jar" >> "$GITHUB_ENV"
 
       - name: Run 6-layer standard, WCAG 2.1 AA contrast, print, and headless Chromium QA
