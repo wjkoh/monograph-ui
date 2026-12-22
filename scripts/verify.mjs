@@ -110,7 +110,7 @@ function runStaticAudits() {
   assert(slidesRaw.includes("@page monograph-slide"), "slides.css missing named @page monograph-slide print rule");
   assert(slidesRaw.includes("13.333in 7.5in"), "slides.css missing 16:9 widescreen PDF size");
   assert(slidesRaw.includes("container-type: inline-size"), "slides.css missing container-query cqi scaling");
-  assert(slidesRaw.includes('[lang="ko"]'), "slides.css missing Korean bilingual heading typography rules");
+  assert(slidesRaw.includes(":lang(ko)"), "slides.css missing Korean bilingual heading typography rules");
 
   // Node syntax validation on repo scripts and progressive JS.
   for (const script of [
@@ -495,7 +495,7 @@ async function runBrowserQA() {
             clientWidth: el.clientWidth,
           }));
         })()`);
-        assert(clipAudit.length === 5, `expected 5 slides in demo/slides.html, got ${clipAudit.length}`);
+        assert(clipAudit.length === 8, `expected 8 slides in demo/slides.html, got ${clipAudit.length}`);
         for (const s of clipAudit) {
           assert(
             s.scrollHeight <= s.clientHeight + 2 && s.scrollWidth <= s.clientWidth + 2,
@@ -515,7 +515,7 @@ async function runBrowserQA() {
           slide2Active: document.getElementById("slide-2").classList.contains("is-active"),
         }))()`);
         assert(presentState.presenting, "Present mode failed to activate on demo/slides.html");
-        assert(presentState.counter === "2 / 5" && presentState.slide2Active, `Expected slide 2 active in Present mode, got ${JSON.stringify(presentState)}`);
+        assert(presentState.counter === "2 / 8" && presentState.slide2Active, `Expected slide 2 active in Present mode, got ${JSON.stringify(presentState)}`);
         await verifyOrWriteShot("desktop-slides-present.png");
 
         // Exit Present mode and return to slide 1, then verify Dark mode WCAG 2.1 AA contrast.
@@ -543,24 +543,31 @@ async function runBrowserQA() {
         // Verify 16:9 named @page monograph-slide print CSS and PDF export (13.333in x 7.5in = 960 x 540 pt).
         await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
         const slidePrintLayout = await cdp.eval(`(() => {
-          const coverGrid = document.querySelector(".slide-cover-grid");
-          const cols = document.querySelector(".slide-cols");
+          const split = document.querySelector(".slide-split");
+          const grid2x2 = document.querySelector(".slide-grid-2x2");
           const stmtH2 = document.querySelector(".slide-statement h2");
+          const panel = document.querySelector(".slide-panel-ink");
           return {
-            coverCols: coverGrid ? getComputedStyle(coverGrid).gridTemplateColumns.trim().split(/\\s+/).length : 0,
-            twoCols: cols ? getComputedStyle(cols).gridTemplateColumns.trim().split(/\\s+/).length : 0,
+            splitCols: split ? getComputedStyle(split).gridTemplateColumns.trim().split(/\\s+/).length : 0,
+            grid2x2Cols: grid2x2 ? getComputedStyle(grid2x2).gridTemplateColumns.trim().split(/\\s+/).length : 0,
             stmtFontPx: stmtH2 ? parseFloat(getComputedStyle(stmtH2).fontSize) : 0,
+            panelBg: panel ? getComputedStyle(panel).backgroundColor : "",
+            panelColor: panel ? getComputedStyle(panel).color : "",
           };
         })()`);
         assert(
-          slidePrintLayout.coverCols === 3 && slidePrintLayout.twoCols === 2 && slidePrintLayout.stmtFontPx >= 28,
+          slidePrintLayout.splitCols === 2 &&
+            slidePrintLayout.grid2x2Cols === 2 &&
+            slidePrintLayout.stmtFontPx >= 28 &&
+            slidePrintLayout.panelBg === "rgb(255, 255, 255)" &&
+            slidePrintLayout.panelColor === "rgb(0, 0, 0)",
           `demo/slides.html print layout regression: ${JSON.stringify(slidePrintLayout)}`
         );
         const pdfRes = await cdp.send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true });
         await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
         const pdfStr = Buffer.from(pdfRes.data, "base64").toString("latin1");
         const mediaBoxes = Array.from(pdfStr.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([0-9.]+)\s+([0-9.]+)\s*\]/g));
-        assert(mediaBoxes.length === 5, `expected 5 PDF pages from demo/slides.html, got ${mediaBoxes.length}`);
+        assert(mediaBoxes.length === 8, `expected 8 PDF pages from demo/slides.html, got ${mediaBoxes.length}`);
         for (const mb of mediaBoxes) {
           const wPt = Number(mb[1]);
           const hPt = Number(mb[2]);
@@ -665,7 +672,7 @@ async function runBrowserQA() {
     })()`);
     assert(offlineState.scrollWidth <= offlineState.clientWidth, `offline file:// slides overflowed (${offlineState.scrollWidth} > ${offlineState.clientWidth})`);
     assert(offlineState.fontsLoaded > 0, "offline file:// slides failed to load embedded base64 WOFF2 fonts");
-    assert(offlineState.presenting && offlineState.counter === "2 / 5", `offline file:// Present navigation failed: ${JSON.stringify(offlineState)}`);
+    assert(offlineState.presenting && offlineState.counter === "2 / 8", `offline file:// Present navigation failed: ${JSON.stringify(offlineState)}`);
     assert(offlineState.topbarCount === 0, "offline file:// packed slides should strip gallery .topbar");
 
     assert(cdp.consoleErrors.length === 0, `unexpected browser exceptions: ${cdp.consoleErrors.join("; ")}`);

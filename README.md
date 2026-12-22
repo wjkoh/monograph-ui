@@ -41,7 +41,7 @@ Pair `editorial.css` for 690px Literata reading prose and 960px breakout tables.
 
 ### Editorial 16:9 Slide Decks and Offline Single-File Export (`slides.css`)
 
-Pair `dist/monograph-slides.css` with optional `dist/monograph-slides.js` for non-Hugo HTML decks featuring `cqi` container-query scaling, fullscreen Present mode (`P`), `lang="ko"` bilingual typography, 390px mobile stacking, named `@page monograph-slide` `13.333in × 7.5in` pure `#000000` PDF export, and a zero-dependency single-file `file://` offline packer.
+Pair `dist/monograph-slides.css` with optional `dist/monograph-slides.js` for non-Hugo HTML decks featuring `cqi` container-query scaling, fullscreen Present mode (`P`), Institutional Navy default and `.slides-theme-editorial` warm charcoal palettes, executive layouts (`.slide-panel-ink`, `.slide-steps`, `.slide-grid-2x2`, `.slide-timeline`, `.slide-diagram-frame`, `.slide-kpi-row`), `:lang(ko)` Korean typography, 390px mobile stacking, named `@page monograph-slide` `13.333in × 7.5in` pure `#000000` PDF export, and a zero-dependency single-file `file://` offline packer.
 
 | Overview Mode (`desktop-slides-overview.png`) | Fullscreen Present Mode (`P`) |
 | :---: | :---: |
@@ -64,12 +64,12 @@ Printing from either light or dark mode automatically strips navigation bars and
 | `css/tokens.css` | 9.2 KB | `@layer` cascade, self-hosted `@font-face` rules, light and dark color tokens, `html.text-scale-lg` readability scale, and `#000000` `@media print` overrides |
 | `css/console.css` | 16 KB | Single top bar, flush-left 1280px rail, 4-column KPI strip, numbered tables with 390px mobile stacking, four-tone semantic pills, buttons, forms, callout bands, and A2UI panels |
 | `css/editorial.css` | 2.8 KB | 690px Literata reading prose, 960px breakout tables, blockquotes, code blocks, and editorial callouts |
-| `css/slides.css` | 17 KB | 16:9 editorial slide frames with `cqi` scaling, cover cards, statement plates, hairline columns, fullscreen Present mode, `lang="ko"` headings, and named `13.333in × 7.5in` pure `#000000` PDF export |
+| `css/slides.css` | 34 KB | 16:9 editorial slide frames with `cqi` scaling, ink anchor panels, 5-stage pipelines, 2×2 lesson grids, timelines, theme-aware SVG diagrams, `.slides-theme-editorial` warm palette, `:lang(ko)` Korean rules, fullscreen Present mode, and `13.333in × 7.5in` pure `#000000` PDF export |
 | `js/slides.js` | 5.6 KB | Optional progressive controller for keyboard navigation, Present mode (`P`), theme switching, and `Print PDF` (works under strict CSP and `file://`) |
-| `dist/monograph-ui.css` | 44 KB | Concatenated full bundle of all four stylesheets for one-line vendoring |
+| `dist/monograph-ui.css` | 62 KB | Concatenated full bundle of all four stylesheets for one-line vendoring |
 | `dist/monograph-console.css` | 25 KB | Concatenated console-only bundle (`tokens.css` + `console.css`) |
 | `dist/monograph-editorial.css` | 13 KB | Concatenated editorial-only bundle (`tokens.css` + `editorial.css`) |
-| `dist/monograph-slides.css` | 29 KB | Concatenated slide-deck bundle (`tokens.css` + `editorial.css` + `slides.css`) |
+| `dist/monograph-slides.css` | 46 KB | Concatenated slide-deck bundle (`tokens.css` + `editorial.css` + `slides.css`) |
 | `dist/monograph-slides.js` | 5.7 KB | Standalone progressive slide controller generated from `js/slides.js` |
 | `fonts/*.woff2` | 308 KB | Self-hosted SIL OFL-1.1 variable Latin WOFF2 fonts with zero external CDN calls |
 
@@ -157,7 +157,7 @@ The six-layer verifier enforces:
 3. **W3C HTML5 and ARIA landmarks:** Enforces `vnu --Werror`, single `<main id="main-content">`, skip-to-content links, `aria-current="page"`, unique IDs, `<label for>` matching, and zero inline styles or scripts.
 4. **Computed WCAG 2.1 AA contrast:** Evaluates real rendered foreground and background luminance across both light and obsidian dark themes (`>= 4.5:1` normal text, `>= 3.0:1` large text).
 5. **Monochrome print and readability scale:** Verifies `@media print` renders pure `rgb(0, 0, 0)` on `rgb(255, 255, 255)` with navigation hidden, and `html.text-scale-lg` scales 115% with zero overflow.
-6. **Visual QA and Regression Diffing:** Verifies zero horizontal overflow (`scrollWidth <= clientWidth`), zero slide vertical clipping, exact 5-page `960 × 540 pt` (`13.333in × 7.5in`) PDF export, offline `file://` packed slide execution, loaded self-hosted fonts, zero browser exceptions across 13 desktop and 390px mobile checks, and zero-dependency PNG pixel plus 8x8 perceptual block-diff thresholds against all eleven baseline screenshots in `docs/screenshots/`.
+6. **Visual QA and Regression Diffing:** Verifies zero horizontal overflow (`scrollWidth <= clientWidth`), zero slide vertical clipping, exact 8-page `960 × 540 pt` (`13.333in × 7.5in`) PDF export, offline `file://` packed slide execution, loaded self-hosted fonts, zero browser exceptions across 13 desktop and 390px mobile checks, and zero-dependency PNG pixel plus 8x8 perceptual block-diff thresholds against all eleven baseline screenshots in `docs/screenshots/`.
 
 To regenerate all screenshots under `docs/screenshots/`:
 

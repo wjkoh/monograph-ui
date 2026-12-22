@@ -31,7 +31,7 @@
   </header>
 
   <main id="main-content">
-    <div class="slides-deck" data-slides-deck="true" data-slide-total="5">
+    <div class="slides-deck" data-slides-deck="true" data-slide-total="8">
       <header class="slides-toolbar" aria-label="Slide deck controls">
         <div class="slides-toolbar-group">
           <a class="slides-btn" href="index.html" data-pack-strip>← Gallery</a>
@@ -40,7 +40,7 @@
 
         <div class="slides-toolbar-group">
           <button type="button" class="slides-btn" data-slide-prev aria-label="Previous slide">← Prev</button>
-          <span class="slides-counter" data-slide-counter aria-live="polite">1 / 5</span>
+          <span class="slides-counter" data-slide-counter aria-live="polite">1 / 8</span>
           <button type="button" class="slides-btn" data-slide-next aria-label="Next slide">Next →</button>
         </div>
 
@@ -50,42 +50,61 @@
         </div>
       </header>
 
-      <div class="slide-frame slide-cover is-active" id="slide-1" data-slide-index="1" role="region" aria-label="Slide 1 of 5">
-        <div class="slide-cover-top">
-          <div class="slide-kicker">ACME ENGINEERING · QUARTERLY BRIEF</div>
-          <h1 class="slide-title">Deterministic Ledgers and Single-Binary Operations</h1>
-          <p class="slide-subtitle">Zero-dependency static binaries, double-entry verification, and fail-closed promotion gates across shadow and production fleets.</p>
-        </div>
+      <div class="slide-frame slide-cover is-active" id="slide-1" data-slide-index="1" role="region" aria-label="Slide 1 of 8">
+        <div class="slide-split">
+          <div class="slide-split-col slide-split-center">
+            <div class="slide-kicker">ACME ENGINEERING · QUARTERLY BRIEF</div>
+            <h1 class="slide-title">Deterministic Ledgers and Autonomous Operations</h1>
+            <p class="slide-subtitle">Zero-dependency static binaries, double-entry verification, and fail-closed promotion gates across shadow and production fleets.</p>
+            <div class="slide-pills">
+              <span class="slide-pill">CGO_ENABLED=0</span>
+              <span class="slide-pill">Double-Entry Verified</span>
+              <span class="slide-pill">Offline file:// Pack</span>
+              <span class="slide-pill">Laser-Safe PDF</span>
+            </div>
+          </div>
 
-        <div class="slide-cover-grid">
-          <div class="slide-cover-card">
-            <div class="slide-cover-num">01 · RUNTIME</div>
-            <h2>Single Go Binaries</h2>
-            <p>Compiled with <code>CGO_ENABLED=0</code> and embedded SQLite WAL state for 50 ms cold starts.</p>
-          </div>
-          <div class="slide-cover-card">
-            <div class="slide-cover-num">02 · VERIFICATION</div>
-            <h2>Double-Entry Replay</h2>
-            <p>Every fill and balance transfer reconciles offline against strict ledger invariants before release.</p>
-          </div>
-          <div class="slide-cover-card">
-            <div class="slide-cover-num">03 · GOVERNANCE</div>
-            <h2>Two-Channel Rollouts</h2>
-            <p>Shadow hosts track green <code>main</code> automatically while production pins human-signed tags.</p>
-          </div>
+          <aside class="slide-panel-ink" aria-label="Executive highlights">
+            <div class="slide-kicker">WHAT CHANGED THIS QUARTER</div>
+            <h2>Three Operational Shifts</h2>
+            <div class="slide-panel-item">
+              <span class="slide-badge-num">01</span>
+              <div>
+                <h3>Unified Knowledge Graph</h3>
+                <p>Engineers and agents traverse 50 chapters and 200 structured entities from one versioned repository.</p>
+              </div>
+            </div>
+            <div class="slide-panel-item">
+              <span class="slide-badge-num">02</span>
+              <div>
+                <h3>Autonomous PR Pipeline</h3>
+                <p>Issues compile in isolated sandboxes with automated race tests, live previews, and 3-persona blind review.</p>
+              </div>
+            </div>
+            <div class="slide-panel-item">
+              <span class="slide-badge-num">03</span>
+              <div>
+                <h3>Federated Team Sync</h3>
+                <p>Independent nodes exchange signed summaries and structured queries without central database lock-in.</p>
+              </div>
+            </div>
+            <div class="slide-panel-footer">
+              <span>example.com/acme-stack</span>
+              <span>Q4 2026 Brief</span>
+            </div>
+          </aside>
         </div>
 
         <footer class="slide-cover-bar">
           <div class="slide-cover-meta">
             <span>Alice Smith · Platform Architecture</span>
             <time datetime="2026-12-22">December 22, 2026</time>
-            <span class="slide-pill">Q4 2026 Review</span>
           </div>
-          <span class="slide-num">1 / 5</span>
+          <span class="slide-num">1 / 8</span>
         </footer>
       </div>
 
-      <section class="slide-frame" id="slide-2" data-slide-index="2" aria-label="Slide 2 of 5">
+      <section class="slide-frame" id="slide-2" data-slide-index="2" aria-label="Slide 2 of 8">
         <div class="slide-body">
           <div class="slide-statement">
             <div class="slide-kicker">CORE INVARIANT</div>
@@ -108,48 +127,318 @@
           </div>
         </div>
         <footer class="slide-footer">
-          <span>Deterministic Ledgers and Single-Binary Operations · December 22, 2026</span>
-          <span class="slide-num">2 / 5</span>
+          <span>Deterministic Ledgers and Autonomous Operations · December 22, 2026</span>
+          <span class="slide-num">2 / 8</span>
         </footer>
       </section>
 
-      <section class="slide-frame" id="slide-3" data-slide-index="3" aria-label="Slide 3 of 5">
+      <section class="slide-frame" id="slide-3" data-slide-index="3" aria-label="Slide 3 of 8">
         <div class="slide-body">
-          <div class="slide-kicker">ARCHITECTURE · TRADE-OFFS</div>
-          <h2>Embedded Assets Replace Multi-Service Frontend Stacks</h2>
-          <div class="slide-cols">
-            <div>
-              <h3>Legacy SPA Control Plane</h3>
-              <ul>
-                <li>Requires separate Node build workers, CDN cache invalidation, and runtime bundle drift audits.</li>
-                <li>Breaks local offline inspection and complicates strict Content-Security-Policy enforcement.</li>
-                <li>Duplicates validation logic across browser state stores and backend Go handlers.</li>
-              </ul>
+          <div class="slide-kicker">01 · AUTONOMOUS WORKFLOW</div>
+          <h2>Five Deterministic Stages From Issue Intake to Signed Release</h2>
+          <p class="slide-lead">Operators set direction and approve the final merge while isolated workers run implementation, tests, previews, and blind scoring.</p>
+          <div class="slide-steps">
+            <div class="slide-step">
+              <div class="slide-step-num">Step 01 · Intake</div>
+              <h3>Issue Filed</h3>
+              <p>Any teammate opens a standard issue with acceptance tests and rate-limited intake.</p>
             </div>
-            <div>
-              <h3>Monograph UI Embedded Surfaces</h3>
-              <ul>
-                <li>Ships pure CSS <code>@layer</code> stylesheets and self-hosted fonts inside <code>//go:embed</code>.</li>
-                <li>Renders identical HTML over server-rendered endpoints, local <code>file://</code> decks, and laser printouts.</li>
-                <li>Enforces WCAG 2.1 AA contrast and 390px mobile parity automatically in CI.</li>
-              </ul>
+            <div class="slide-step">
+              <div class="slide-step-num">Step 02 · Build</div>
+              <h3>Sandbox Patch</h3>
+              <p>Worker implements the patch and passes race tests, W3C HTML5, and visual QA.</p>
+            </div>
+            <div class="slide-step">
+              <div class="slide-step-num">Step 03 · Preview</div>
+              <h3>Live Staging</h3>
+              <p>CI publishes a live review URL with synthetic large-scale datasets attached.</p>
+            </div>
+            <div class="slide-step is-highlight">
+              <div class="slide-step-num">Step 04 · Review</div>
+              <h3>3-Persona Gate</h3>
+              <p>Security, Simplicity, and Operator reviewers score independently before unlocking merge.</p>
+            </div>
+            <div class="slide-step">
+              <div class="slide-step-num">Step 05 · Merge</div>
+              <h3>Human Sign-Off</h3>
+              <p>Maintainer merges the PR; checksum-verified binaries promote on green CI.</p>
+            </div>
+          </div>
+          <div class="slide-cards">
+            <div class="slide-card">
+              <h3>12 Consecutive Clean PRs</h3>
+              <p>Graph layout, permission scopes, visual QA, and CLI tooling shipped end to end without manual rewrites.</p>
+            </div>
+            <div class="slide-card">
+              <h3>Zero Maintenance Bottleneck</h3>
+              <p>Adopting teams file ordinary issues rather than waiting on dedicated platform sprint cycles.</p>
+            </div>
+            <div class="slide-card">
+              <h3>Human Control Preserved</h3>
+              <p>Workers never push directly to <code>main</code> or hold live production signing credentials.</p>
             </div>
           </div>
           <div class="slide-callout">
-            <strong>Operational Rule:</strong> Any operator screen or executive briefing must remain readable and printable with JavaScript disabled and zero network access.
+            <strong>Governance Boundary:</strong> Autonomous execution ends at a verified pull request; human maintainers own every merge and release tag.
           </div>
         </div>
         <footer class="slide-footer">
-          <span>Deterministic Ledgers and Single-Binary Operations · December 22, 2026</span>
-          <span class="slide-num">3 / 5</span>
+          <span>Deterministic Ledgers and Autonomous Operations · December 22, 2026</span>
+          <span class="slide-num">3 / 8</span>
         </footer>
       </section>
 
-      <section class="slide-frame" id="slide-4" data-slide-index="4" aria-label="Slide 4 of 5">
+      <section class="slide-frame" id="slide-4" data-slide-index="4" aria-label="Slide 4 of 8">
         <div class="slide-body">
-          <div class="slide-kicker">TELEMETRY · Q4 BENCHMARKS</div>
+          <div class="slide-kicker">02 · LIVE DELIVERY CASE STUDY</div>
+          <h2>From Unlabelled UI Bug Report to Verified Merge in 15 Minutes</h2>
+          <p class="slide-lead">A single issue triggered autonomous triage, cross-view alignment, 3-persona scoring, and staging preview verification.</p>
+          <div class="slide-split slide-split-wide-right">
+            <div class="slide-timeline">
+              <div class="slide-timeline-item is-accent">
+                <span class="slide-badge-num">01</span>
+                <div>
+                  <h3>Issue Reported · #7</h3>
+                  <p>Teammate flagged cramped dropdown chevrons across board and graph filters.</p>
+                </div>
+              </div>
+              <div class="slide-timeline-item">
+                <span class="slide-badge-num slide-badge-num-ink">02</span>
+                <div>
+                  <h3>Zero-Label Triage</h3>
+                  <p>Worker picked up the issue automatically and located the shared template CSS.</p>
+                </div>
+              </div>
+              <div class="slide-timeline-item">
+                <span class="slide-badge-num slide-badge-num-ink">03</span>
+                <div>
+                  <h3>Consistent Fix · PR #25</h3>
+                  <p>Aligned board, graph, and search selects together with offline race tests green.</p>
+                </div>
+              </div>
+              <div class="slide-timeline-item">
+                <span class="slide-badge-num slide-badge-num-ink">04</span>
+                <div>
+                  <h3>Round-1 Blind Approval</h3>
+                  <p>Scored 0.96 Security and 0.95 Operator with live preview URL posted on the PR.</p>
+                </div>
+              </div>
+              <div class="slide-timeline-item">
+                <span class="slide-badge-num">05</span>
+                <div>
+                  <h3>Merged in 15 Minutes</h3>
+                  <p>Maintainer verified the live preview and merged straight to auto-updating staging.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-split-col">
+              <figure class="slide-figure">
+                <div class="slide-figure-stage">
+                  <svg viewBox="0 0 640 280" role="img" aria-label="Pull request automated gate summary showing green CI, 3-persona scores, and live preview URL">
+                    <rect class="slide-svg-card" x="8" y="8" width="624" height="264" rx="6" stroke-width="1.5"/>
+                    <rect class="slide-svg-head" x="8" y="8" width="624" height="40" rx="6"/>
+                    <text class="slide-svg-inv" x="26" y="33" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">PR #25 · style(ui): align dropdown chevron inset across board, graph, search</text>
+                    <rect class="slide-svg-ok-box" x="24" y="64" width="592" height="44" rx="4" stroke-width="1.2"/>
+                    <text class="slide-svg-ok-text" x="40" y="91" font-family="Source Sans 3, sans-serif" font-size="15" font-weight="700">✓ READY TO MERGE — Build green · CI green · 3-Persona blind review passed</text>
+                    <line class="slide-svg-rule" x1="24" y1="126" x2="616" y2="126" stroke-width="1"/>
+                    <text class="slide-svg-muted" x="28" y="150" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">VERDICT</text>
+                    <text class="slide-svg-text" x="175" y="150" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600">GO for Merge (Round 1 · 0.92 average)</text>
+                    <line class="slide-svg-rule" x1="24" y1="164" x2="616" y2="164" stroke-width="1"/>
+                    <text class="slide-svg-muted" x="28" y="188" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">REVIEWERS</text>
+                    <text class="slide-svg-text" x="175" y="188" font-family="Source Sans 3, sans-serif" font-size="14">Security 0.96 · Simplicity 0.85 · Operator 0.95</text>
+                    <line class="slide-svg-rule" x1="24" y1="202" x2="616" y2="202" stroke-width="1"/>
+                    <text class="slide-svg-muted" x="28" y="226" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">LIVE PREVIEW</text>
+                    <text class="slide-svg-accent-text" x="175" y="226" font-family="JetBrains Mono, monospace" font-size="13">pr-25.preview.example.com/graph</text>
+                    <line class="slide-svg-rule" x1="24" y1="240" x2="616" y2="240" stroke-width="1"/>
+                    <text class="slide-svg-muted" x="28" y="260" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">CHECKSUMS</text>
+                    <text class="slide-svg-text" x="175" y="260" font-family="JetBrains Mono, monospace" font-size="12">sha256 verified · zero inline styles · 390px mobile pass</text>
+                  </svg>
+                </div>
+                <figcaption>
+                  <strong>Automated Merge-Gate Evidence Card</strong>
+                  Every pull request posts reproducible scores, commit hash, and a live preview before requesting human merge.
+                </figcaption>
+              </figure>
+              <div class="slide-kpi-row">
+                <div class="slide-kpi-box">
+                  <div class="slide-kpi-val">15 min</div>
+                  <div class="slide-kpi-label">Issue to verified merge</div>
+                </div>
+                <div class="slide-kpi-box">
+                  <div class="slide-kpi-val">Round 1</div>
+                  <div class="slide-kpi-label">0.92 blind review mean</div>
+                </div>
+                <div class="slide-kpi-box">
+                  <div class="slide-kpi-val">0 Labels</div>
+                  <div class="slide-kpi-label">Zero manual dispatch</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Deterministic Ledgers and Autonomous Operations · December 22, 2026</span>
+          <span class="slide-num">4 / 8</span>
+        </footer>
+      </section>
+
+      <section class="slide-frame" id="slide-5" data-slide-index="5" aria-label="Slide 5 of 8">
+        <div class="slide-body">
+          <div class="slide-kicker">03 · PRODUCTION LESSONS</div>
+          <h2>Four Operating Invariants Learned Running Autonomous Agents</h2>
+          <p class="slide-lead">Token boundaries, large-scale synthetic QA, and deterministic evaluation harnesses outweigh prompt tuning every time.</p>
+          <div class="slide-grid-2x2">
+            <div class="slide-lesson">
+              <div class="slide-lesson-head">
+                <span class="slide-badge-num">01</span>
+                <h3>Least-Privilege Tokens</h3>
+                <span class="slide-tag">Read vs. Write</span>
+              </div>
+              <div class="slide-lesson-body">
+                Discovery scouts hold strictly read-only tokens; the server rejects any mutation attempt before reaching storage. Write authority belongs solely to the gated compiler role.
+              </div>
+              <div class="slide-lesson-foot">
+                <span class="slide-lesson-status">✓ Enforced</span>
+                <span>PR #18 · Server-side scope guard verified</span>
+              </div>
+            </div>
+
+            <div class="slide-lesson">
+              <div class="slide-lesson-head">
+                <span class="slide-badge-num slide-badge-num-ink">02</span>
+                <h3>Large-Dataset Visual QA</h3>
+                <span class="slide-tag">demo --large</span>
+              </div>
+              <div class="slide-lesson-body">
+                Layouts that looked clean on 8 sample rows collided at 200 live entities. CI now renders synthetic 200-node datasets and asserts zero overlap in headless Chromium.
+              </div>
+              <div class="slide-lesson-foot">
+                <span class="slide-lesson-status">✓ Enforced</span>
+                <span>PR #17 · Visual regression thresholds active</span>
+              </div>
+            </div>
+
+            <div class="slide-lesson">
+              <div class="slide-lesson-head">
+                <span class="slide-badge-num slide-badge-num-ink">03</span>
+                <h3>Trace-Driven Evals</h3>
+                <span class="slide-tag">Eval Harness</span>
+              </div>
+              <div class="slide-lesson-body">
+                Every worker run exports secret-redacted JSONL traces. Model or policy changes are promoted on measured pass rates and review scores rather than intuition.
+              </div>
+              <div class="slide-lesson-foot">
+                <span class="slide-lesson-status">✓ Enforced</span>
+                <span>export-evals CLI · Role history tracked</span>
+              </div>
+            </div>
+
+            <div class="slide-lesson">
+              <div class="slide-lesson-head">
+                <span class="slide-badge-num">04</span>
+                <h3>Zero-Orphan Ontology</h3>
+                <span class="slide-tag">Graph Hygiene</span>
+              </div>
+              <div class="slide-lesson-body">
+                Unlinked entities degrade both human map scanning and agent traversal. Compiler checks reject orphan nodes and require explicit source-chapter provenance on every edge.
+              </div>
+              <div class="slide-lesson-foot">
+                <span class="slide-lesson-status">✓ Enforced</span>
+                <span>Schema gate · 100% connected graph</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Deterministic Ledgers and Autonomous Operations · December 22, 2026</span>
+          <span class="slide-num">5 / 8</span>
+        </footer>
+      </section>
+
+      <section class="slide-frame" id="slide-6" data-slide-index="6" aria-label="Slide 6 of 8">
+        <div class="slide-body">
+          <div class="slide-kicker">04 · FEDERATED ROADMAP</div>
+          <h2>Connect Independent Team Nodes Without Central Data Lock-In</h2>
+          <p class="slide-lead">Peer nodes keep full write ownership of local repositories while exchanging signed summaries and scoped on-demand queries.</p>
+          <div class="slide-diagram-frame">
+            <svg viewBox="0 0 1040 230" role="img" aria-label="Federated three-node architecture showing Regional Node A, Core HQ Node B, and Partner Node C exchanging signed manifests and scoped queries">
+              <rect class="slide-svg-card" x="20" y="18" width="270" height="194" rx="8" stroke-width="1.6"/>
+              <rect class="slide-svg-head" x="20" y="18" width="270" height="36" rx="8"/>
+              <text class="slide-svg-inv" x="36" y="41" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Node A · Product Pod</text>
+              <rect class="slide-svg-sub" x="38" y="68" width="234" height="54" rx="5" stroke-width="1.2"/>
+              <text class="slide-svg-text" x="52" y="91" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Local Context Store</text>
+              <text class="slide-svg-muted" x="52" y="110" font-family="JetBrains Mono, monospace" font-size="11">Git + SQLite FTS5 + Graph</text>
+              <rect class="slide-svg-head" x="38" y="138" width="234" height="58" rx="5"/>
+              <text class="slide-svg-inv" x="52" y="162" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Policy &amp; A2A Broker</text>
+              <text class="slide-svg-inv-muted" x="52" y="181" font-family="JetBrains Mono, monospace" font-size="11">Signed manifest · Scoped query</text>
+
+              <rect class="slide-svg-card" x="385" y="18" width="270" height="194" rx="8" stroke-width="1.6"/>
+              <rect class="slide-svg-head" x="385" y="18" width="270" height="36" rx="8"/>
+              <text class="slide-svg-inv" x="401" y="41" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Node B · Research Desk</text>
+              <rect class="slide-svg-sub" x="403" y="68" width="234" height="54" rx="5" stroke-width="1.2"/>
+              <text class="slide-svg-text" x="417" y="91" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Local Context Store</text>
+              <text class="slide-svg-muted" x="417" y="110" font-family="JetBrains Mono, monospace" font-size="11">Git + SQLite FTS5 + Graph</text>
+              <rect class="slide-svg-head" x="403" y="138" width="234" height="58" rx="5"/>
+              <text class="slide-svg-inv" x="417" y="162" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Policy &amp; A2A Broker</text>
+              <text class="slide-svg-inv-muted" x="417" y="181" font-family="JetBrains Mono, monospace" font-size="11">Signed manifest · Scoped query</text>
+
+              <rect class="slide-svg-card" x="750" y="18" width="270" height="194" rx="8" stroke-width="1.6"/>
+              <rect class="slide-svg-head" x="750" y="18" width="270" height="36" rx="8"/>
+              <text class="slide-svg-inv" x="766" y="41" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Node C · Risk &amp; Ops</text>
+              <rect class="slide-svg-sub" x="768" y="68" width="234" height="54" rx="5" stroke-width="1.2"/>
+              <text class="slide-svg-text" x="782" y="91" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Local Context Store</text>
+              <text class="slide-svg-muted" x="782" y="110" font-family="JetBrains Mono, monospace" font-size="11">Git + SQLite FTS5 + Graph</text>
+              <rect class="slide-svg-head" x="768" y="138" width="234" height="58" rx="5"/>
+              <text class="slide-svg-inv" x="782" y="162" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">Policy &amp; A2A Broker</text>
+              <text class="slide-svg-inv-muted" x="782" y="181" font-family="JetBrains Mono, monospace" font-size="11">Signed manifest · Scoped query</text>
+
+              <line class="slide-svg-line-ok" x1="292" y1="95" x2="302" y2="95" stroke-width="2"/>
+              <line class="slide-svg-line-ok" x1="373" y1="95" x2="383" y2="95" stroke-width="2"/>
+              <line class="slide-svg-line-accent" x1="292" y1="167" x2="302" y2="167" stroke-width="2"/>
+              <line class="slide-svg-line-accent" x1="373" y1="167" x2="383" y2="167" stroke-width="2"/>
+              <line class="slide-svg-line-ok" x1="657" y1="95" x2="667" y2="95" stroke-width="2"/>
+              <line class="slide-svg-line-ok" x1="738" y1="95" x2="748" y2="95" stroke-width="2"/>
+              <line class="slide-svg-line-accent" x1="657" y1="167" x2="667" y2="167" stroke-width="2"/>
+              <line class="slide-svg-line-accent" x1="738" y1="167" x2="748" y2="167" stroke-width="2"/>
+
+              <rect class="slide-svg-ok-box" x="302" y="81" width="71" height="26" rx="4" stroke-width="1"/>
+              <text class="slide-svg-ok-text" x="337" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Manifest</text>
+              <rect class="slide-svg-accent-box" x="302" y="153" width="71" height="26" rx="4" stroke-width="1"/>
+              <text class="slide-svg-accent-text" x="337" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">A2A Ask</text>
+
+              <rect class="slide-svg-ok-box" x="667" y="81" width="71" height="26" rx="4" stroke-width="1"/>
+              <text class="slide-svg-ok-text" x="702" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Manifest</text>
+              <rect class="slide-svg-accent-box" x="667" y="153" width="71" height="26" rx="4" stroke-width="1"/>
+              <text class="slide-svg-accent-text" x="702" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">A2A Ask</text>
+            </svg>
+          </div>
+          <div class="slide-cards">
+            <div class="slide-card">
+              <h3>1. Lightweight Control Plane</h3>
+              <p>Peers exchange compact signed summary manifests under 50 KB instead of replicating sensitive raw documents.</p>
+            </div>
+            <div class="slide-card">
+              <h3>2. Scoped On-Demand Queries</h3>
+              <p>Cross-team A2A queries pass through local policy engines and return revision-pinned answers with minimal disclosure.</p>
+            </div>
+            <div class="slide-card">
+              <h3>3. Single-Writer Sovereignty</h3>
+              <p>Each team keeps full write ownership over its repository; sensitive requests escalate cleanly to human approval.</p>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Deterministic Ledgers and Autonomous Operations · December 22, 2026</span>
+          <span class="slide-num">6 / 8</span>
+        </footer>
+      </section>
+
+      <section class="slide-frame" id="slide-7" data-slide-index="7" aria-label="Slide 7 of 8">
+        <div class="slide-body">
+          <div class="slide-kicker">05 · Q4 BENCHMARKS</div>
           <h2>Fleet Footprint and Release Verification Matrix</h2>
-          <p>Measured on dedicated Linux arm64 hosts with deterministic race-detector replay enabled.</p>
+          <p class="slide-lead">Measured on dedicated Linux arm64 hosts with deterministic race-detector replay and offline asset verification enabled.</p>
           <div class="slide-table-wrap">
             <table class="slide-table">
               <thead>
@@ -198,36 +487,71 @@
           </div>
         </div>
         <footer class="slide-footer">
-          <span>Deterministic Ledgers and Single-Binary Operations · December 22, 2026</span>
-          <span class="slide-num">4 / 5</span>
+          <span>Deterministic Ledgers and Autonomous Operations · December 22, 2026</span>
+          <span class="slide-num">7 / 8</span>
         </footer>
       </section>
 
-      <section class="slide-frame" id="slide-5" data-slide-index="5" aria-label="Slide 5 of 5">
+      <section class="slide-frame" id="slide-8" data-slide-index="8" aria-label="Slide 8 of 8">
         <div class="slide-body">
-          <div class="slide-kicker">ROADMAP · Q1 2027 PRIORITIES</div>
-          <h2>Three Milestones for Next Quarter</h2>
-          <div class="slide-cards">
-            <div class="slide-card">
-              <h3>1. Unified Design Tokens</h3>
-              <p>Keep dashboards, technical chapters, and offline pitch decks aligned on one SemVer-tagged CSS foundation with cryptographic <code>SHA256SUMS</code>.</p>
+          <div class="slide-kicker">06 · TRY TODAY &amp; PILOT ROLLOUT</div>
+          <h2>Verify Locally in One Minute and Start a Lightweight Team Pilot</h2>
+          <p class="slide-lead">Run the offline verifier or pack a self-contained HTML briefing directly from the repository with zero external runtimes.</p>
+          <div class="slide-split">
+            <div class="slide-panel-ink">
+              <div class="slide-kicker">TRY IN 60 SECONDS</div>
+              <h2>Three Local Commands</h2>
+              <div class="slide-panel-code">
+                <div class="slide-panel-code-label">1. BUILD BUNDLES AND CHECKSUMS</div>
+                <pre><code>node scripts/build.mjs</code></pre>
+              </div>
+              <div class="slide-panel-code">
+                <div class="slide-panel-code-label">2. PACK SINGLE-FILE OFFLINE DECK</div>
+                <pre><code>node scripts/pack_slides.mjs demo/slides.html deck.html</code></pre>
+              </div>
+              <div class="slide-panel-code">
+                <div class="slide-panel-code-label">3. RUN SIX-LAYER VERIFICATION</div>
+                <pre><code>node scripts/verify.mjs</code></pre>
+              </div>
+              <div class="slide-panel-footer">
+                <span>Zero npm packages</span>
+                <span>MIT + SIL OFL-1.1</span>
+              </div>
             </div>
-            <div class="slide-card">
-              <h3>2. Automated Replay Soaks</h3>
-              <p>Require 14 consecutive green shadow reconciliation days and zero unhandled policy escalations before cutting any production tag.</p>
+
+            <div class="slide-split-col">
+              <div class="slide-timeline">
+                <div class="slide-timeline-item is-accent">
+                  <span class="slide-badge-num">01</span>
+                  <div>
+                    <h3>Standalone Console Pilot</h3>
+                    <p>Vendor <code>monograph-console.css</code> and fonts into one internal dashboard with cryptographic checksum verification.</p>
+                  </div>
+                </div>
+                <div class="slide-timeline-item">
+                  <span class="slide-badge-num slide-badge-num-ink">02</span>
+                  <div>
+                    <h3>Portable Executive Briefings</h3>
+                    <p>Ship offline <code>file://</code> slide decks that open identically in any browser and print sharply on monochrome lasers.</p>
+                  </div>
+                </div>
+                <div class="slide-timeline-item">
+                  <span class="slide-badge-num slide-badge-num-ink">03</span>
+                  <div>
+                    <h3>Cross-Product Visual Parity</h3>
+                    <p>Unify consoles, technical books, and partner decks on one versioned CSS foundation across your organization.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="slide-callout">
+                <strong>Contact · Acme Platform Architecture:</strong> Reach Alice Smith at <code>platform@example.com</code> to schedule a 30-minute walkthrough.
+              </div>
             </div>
-            <div class="slide-card">
-              <h3>3. Portable Briefings</h3>
-              <p>Generate self-contained single-file HTML decks from repository docs so partners review identical slides offline or on monochrome laser printouts.</p>
-            </div>
-          </div>
-          <div class="slide-callout">
-            <strong>Next Step:</strong> Run <code>node scripts/pack_slides.mjs demo/slides.html deck.html</code> to bundle any slide deck into one portable offline HTML file.
           </div>
         </div>
         <footer class="slide-footer">
-          <span>Deterministic Ledgers and Single-Binary Operations · December 22, 2026</span>
-          <span class="slide-num">5 / 5</span>
+          <span>Deterministic Ledgers and Autonomous Operations · December 22, 2026</span>
+          <span class="slide-num">8 / 8</span>
         </footer>
       </section>
     </div>
