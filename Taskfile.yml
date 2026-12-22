@@ -9,8 +9,14 @@ tasks:
   lint:
     desc: Run Biome CSS/JS lint and W3C vnu HTML5 validation (requires nix develop)
     cmds:
-      - biome lint css scripts
+      - biome lint css js scripts
       - vnu --Werror --skip-non-html demo/*.html
+
+  pack-slides:
+    desc: Bundle an HTML slide deck into a single offline file:// HTML file
+    deps: [build]
+    cmds:
+      - node scripts/pack_slides.mjs {{.CLI_ARGS}}
 
   verify:
     desc: Run 6-layer standard, WCAG 2.1 AA contrast, print, and headless Chromium QA

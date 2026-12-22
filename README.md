@@ -5,9 +5,9 @@
 
 Created: Tuesday, December 22, 2026 at 2:18 AM PST
 
-A zero-Node, pure-CSS institutional design system for single-binary web dashboards, operator telemetry consoles, client pilots, A2UI surfaces, and long-form technical books.
+A zero-Node, pure-CSS institutional design system for single-binary web dashboards, operator telemetry consoles, client pilots, A2UI surfaces, long-form technical books, and standalone 16:9 editorial slide decks.
 
-Monograph UI packages native CSS `@layer` stylesheets and three self-hosted SIL OFL-1.1 variable fonts (`Source Sans 3`, `Literata`, and `JetBrains Mono`) into a 25 KB full bundle with zero build frameworks, zero runtime JavaScript, strict Content-Security-Policy compatibility, WCAG 2.1 AA contrast, 390px mobile parity, obsidian dark mode, and pure `#000000` monochrome laser printouts.
+Monograph UI packages native CSS `@layer` stylesheets, an optional progressive slide controller, and three self-hosted SIL OFL-1.1 variable fonts (`Source Sans 3`, `Literata`, and `JetBrains Mono`) with zero build frameworks, strict Content-Security-Policy compatibility, WCAG 2.1 AA contrast, 390px mobile parity, obsidian dark mode, single-file offline `file://` slide packing, and pure `#000000` monochrome laser printouts.
 
 ## Screenshots
 
@@ -39,6 +39,18 @@ Pair `editorial.css` for 690px Literata reading prose and 960px breakout tables.
 | :---: | :---: |
 | ![Editorial Technical Chapter](docs/screenshots/desktop-editorial-chapter.png) | ![390px Mobile Console Stack](docs/screenshots/mobile-quant-telemetry.png) |
 
+### Editorial 16:9 Slide Decks and Offline Single-File Export (`slides.css`)
+
+Pair `dist/monograph-slides.css` with optional `dist/monograph-slides.js` for non-Hugo HTML decks featuring `cqi` container-query scaling, fullscreen Present mode (`P`), `lang="ko"` bilingual typography, 390px mobile stacking, named `@page monograph-slide` `13.333in × 7.5in` pure `#000000` PDF export, and a zero-dependency single-file `file://` offline packer.
+
+| Overview Mode (`desktop-slides-overview.png`) | Fullscreen Present Mode (`P`) |
+| :---: | :---: |
+| ![Editorial 16:9 Slide Deck Overview](docs/screenshots/desktop-slides-overview.png) | ![Editorial 16:9 Slide Deck Present Mode](docs/screenshots/desktop-slides-present.png) |
+
+| 16:9 Pure-Black Laser Print (`13.333in × 7.5in`) | 390px Mobile Slide Stack |
+| :---: | :---: |
+| ![16:9 Pure-Black Laser Print Slide](docs/screenshots/print-slides.png) | ![390px Mobile Slide Stack](docs/screenshots/mobile-slides.png) |
+
 ### Monochrome Laser Print Mode (`@media print`)
 
 Printing from either light or dark mode automatically strips navigation bars and interactive buttons, switches all text, borders, pills, and vector strokes to pure `#000000` on `#ffffff` paper with zero halftone gray dithering, repeats table headers across page breaks, and avoids splitting rows or callout bands.
@@ -49,12 +61,16 @@ Printing from either light or dark mode automatically strips navigation bars and
 
 | File | Footprint | Responsibility |
 | :--- | :---: | :--- |
-| `css/tokens.css` | 6.2 KB | `@layer` cascade, self-hosted `@font-face` rules, light and dark color tokens, `html.text-scale-lg` readability scale, and `#000000` `@media print` overrides |
-| `css/console.css` | 14.9 KB | Single top bar, flush-left 1280px rail, 4-column KPI strip, numbered tables with 390px mobile stacking, four-tone semantic pills, buttons, forms, callout bands, and A2UI panels |
-| `css/editorial.css` | 2.6 KB | 690px Literata reading prose, 960px breakout tables, blockquotes, code blocks, and editorial callouts |
-| `dist/monograph-ui.css` | 24.4 KB | Concatenated single-file bundle of all three stylesheets for one-line vendoring |
-| `dist/monograph-console.css` | 21.8 KB | Concatenated console-only bundle (`tokens.css` + `console.css`) |
-| `dist/monograph-editorial.css` | 9.5 KB | Concatenated editorial-only bundle (`tokens.css` + `editorial.css`) |
+| `css/tokens.css` | 9.2 KB | `@layer` cascade, self-hosted `@font-face` rules, light and dark color tokens, `html.text-scale-lg` readability scale, and `#000000` `@media print` overrides |
+| `css/console.css` | 16 KB | Single top bar, flush-left 1280px rail, 4-column KPI strip, numbered tables with 390px mobile stacking, four-tone semantic pills, buttons, forms, callout bands, and A2UI panels |
+| `css/editorial.css` | 2.8 KB | 690px Literata reading prose, 960px breakout tables, blockquotes, code blocks, and editorial callouts |
+| `css/slides.css` | 17 KB | 16:9 editorial slide frames with `cqi` scaling, cover cards, statement plates, hairline columns, fullscreen Present mode, `lang="ko"` headings, and named `13.333in × 7.5in` pure `#000000` PDF export |
+| `js/slides.js` | 5.6 KB | Optional progressive controller for keyboard navigation, Present mode (`P`), theme switching, and `Print PDF` (works under strict CSP and `file://`) |
+| `dist/monograph-ui.css` | 44 KB | Concatenated full bundle of all four stylesheets for one-line vendoring |
+| `dist/monograph-console.css` | 25 KB | Concatenated console-only bundle (`tokens.css` + `console.css`) |
+| `dist/monograph-editorial.css` | 13 KB | Concatenated editorial-only bundle (`tokens.css` + `editorial.css`) |
+| `dist/monograph-slides.css` | 29 KB | Concatenated slide-deck bundle (`tokens.css` + `editorial.css` + `slides.css`) |
+| `dist/monograph-slides.js` | 5.7 KB | Standalone progressive slide controller generated from `js/slides.js` |
 | `fonts/*.woff2` | 308 KB | Self-hosted SIL OFL-1.1 variable Latin WOFF2 fonts with zero external CDN calls |
 
 ## Quick Start
@@ -87,6 +103,22 @@ Copy `dist/monograph-console.css` (or `dist/monograph-ui.css`) and `fonts/` into
 </body>
 </html>
 ```
+
+### Standalone Offline HTML Slide Decks (`file://`)
+
+Bundle any HTML slide deck using `monograph-slides.css` into a single portable ~480 KB `.html` file with CSS, progressive JS, and base64 WOFF2 fonts inlined so it opens directly from local storage over `file://` with zero server or network access:
+
+```bash
+node scripts/pack_slides.mjs demo/slides.html ./my-offline-deck.html
+```
+
+Or via Taskfile:
+
+```bash
+task pack-slides -- demo/slides.html ./my-offline-deck.html
+```
+
+Pass `--no-js` to generate a pure-HTML/CSS offline deck that still reads top-to-bottom and exports identical 16:9 PDFs with JavaScript disabled.
 
 ### Themes and Accessibility Controls
 
@@ -125,7 +157,7 @@ The six-layer verifier enforces:
 3. **W3C HTML5 and ARIA landmarks:** Enforces `vnu --Werror`, single `<main id="main-content">`, skip-to-content links, `aria-current="page"`, unique IDs, `<label for>` matching, and zero inline styles or scripts.
 4. **Computed WCAG 2.1 AA contrast:** Evaluates real rendered foreground and background luminance across both light and obsidian dark themes (`>= 4.5:1` normal text, `>= 3.0:1` large text).
 5. **Monochrome print and readability scale:** Verifies `@media print` renders pure `rgb(0, 0, 0)` on `rgb(255, 255, 255)` with navigation hidden, and `html.text-scale-lg` scales 115% with zero overflow.
-6. **Visual QA and Regression Diffing:** Verifies zero horizontal overflow (`scrollWidth <= clientWidth`), loaded self-hosted fonts, zero browser exceptions across 11 desktop and 390px mobile checks, and zero-dependency PNG pixel plus 8x8 perceptual block-diff thresholds against all seven baseline screenshots in `docs/screenshots/`.
+6. **Visual QA and Regression Diffing:** Verifies zero horizontal overflow (`scrollWidth <= clientWidth`), zero slide vertical clipping, exact 5-page `960 × 540 pt` (`13.333in × 7.5in`) PDF export, offline `file://` packed slide execution, loaded self-hosted fonts, zero browser exceptions across 13 desktop and 390px mobile checks, and zero-dependency PNG pixel plus 8x8 perceptual block-diff thresholds against all eleven baseline screenshots in `docs/screenshots/`.
 
 To regenerate all screenshots under `docs/screenshots/`:
 

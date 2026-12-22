@@ -8,6 +8,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildBundlesContent, computeChecksums } from "./build.mjs";
+import { packStandaloneSlides } from "./pack_slides.mjs";
 import { comparePNGs } from "./visual_diff.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -65,7 +66,7 @@ function runStaticAudits() {
 
   // Layer 2: CSS standards, custom-property integrity, and script syntax checks.
   const cssFiles = fs.readdirSync(path.join(ROOT, "css")).filter((f) => f.endsWith(".css")).sort();
-  assert(cssFiles.length >= 3, "expected at least 3 source CSS files");
+  assert(cssFiles.length >= 4, "expected at least 4 source CSS files");
 
   const declaredTokens = new Set();
   const tokensRaw = fs.readFileSync(path.join(ROOT, "css", "tokens.css"), "utf8");
@@ -80,9 +81,13 @@ function runStaticAudits() {
     checkBalancedBraces(`css/${file}`, raw);
     assert(!/url\(\s*['"]?https?:/i.test(clean), `css/${file} must not reference external http(s) URLs`);
 
-    // Verify every var(--token) resolves to a declared token in tokens.css.
+    // Verify every var(--token) resolves to a token declared in tokens.css or this file.
+    const fileTokens = new Set(declaredTokens);
+    for (const match of clean.matchAll(/(--[a-z0-9-]+)\s*:/gi)) {
+      fileTokens.add(match[1]);
+    }
     for (const match of clean.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)) {
-      assert(declaredTokens.has(match[1]), `css/${file} references undeclared token ${match[1]}`);
+      assert(fileTokens.has(match[1]), `css/${file} references undeclared token ${match[1]}`);
     }
 
     // Disallow !important outside @layer print.
@@ -101,14 +106,27 @@ function runStaticAudits() {
   assert(consoleRaw.includes("forced-colors: active"), "console.css missing forced-colors high-contrast support");
   assert(consoleRaw.includes("pointer: coarse"), "console.css missing coarse-pointer >= 44px touch ergonomics");
 
-  // Node syntax validation on repo scripts.
-  for (const script of ["scripts/build.mjs", "scripts/verify.mjs", "scripts/visual_diff.mjs"]) {
+  const slidesRaw = fs.readFileSync(path.join(ROOT, "css", "slides.css"), "utf8");
+  assert(slidesRaw.includes("@page monograph-slide"), "slides.css missing named @page monograph-slide print rule");
+  assert(slidesRaw.includes("13.333in 7.5in"), "slides.css missing 16:9 widescreen PDF size");
+  assert(slidesRaw.includes("container-type: inline-size"), "slides.css missing container-query cqi scaling");
+  assert(slidesRaw.includes('[lang="ko"]'), "slides.css missing Korean bilingual heading typography rules");
+
+  // Node syntax validation on repo scripts and progressive JS.
+  for (const script of [
+    "js/slides.js",
+    "dist/monograph-slides.js",
+    "scripts/build.mjs",
+    "scripts/pack_slides.mjs",
+    "scripts/verify.mjs",
+    "scripts/visual_diff.mjs",
+  ]) {
     execFileSync(process.execPath, ["--check", path.join(ROOT, script)], { stdio: "pipe" });
   }
 
   // Layer 3: HTML5 semantic, ARIA, and strict CSP audits.
   const demoFiles = fs.readdirSync(path.join(ROOT, "demo")).filter((f) => f.endsWith(".html")).sort();
-  assert(demoFiles.length >= 6, "expected at least 6 demo HTML files");
+  assert(demoFiles.length >= 7, "expected at least 7 demo HTML files");
 
   for (const file of demoFiles) {
     const html = fs.readFileSync(path.join(ROOT, "demo", file), "utf8");
@@ -117,8 +135,17 @@ function runStaticAudits() {
     assert(html.includes('name="viewport"'), `demo/${file} missing viewport meta`);
     assert(/<title>[^<]+<\/title>/.test(html), `demo/${file} missing title`);
     assert(!/\sstyle\s*=/i.test(html), `demo/${file} contains forbidden inline style attribute`);
-    assert(!/<script\b/i.test(html), `demo/${file} contains forbidden <script> tag`);
-    assert(!/<(link|img)\b[^>]+https?:\/\//i.test(html), `demo/${file} references external CDN asset`);
+    const scriptTags = Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi));
+    if (file === "slides.html") {
+      assert(scriptTags.length <= 1, `demo/${file} should load at most one progressive script`);
+      for (const [, attrs, body] of scriptTags) {
+        assert(/\bsrc="\.\.\/dist\/monograph-slides\.js"/.test(attrs), `demo/${file} script must load local ../dist/monograph-slides.js`);
+        assert(body.trim() === "", `demo/${file} must not contain inline script body`);
+      }
+    } else {
+      assert(scriptTags.length === 0, `demo/${file} contains forbidden <script> tag`);
+    }
+    assert(!/<(link|img|script)\b[^>]+https?:\/\//i.test(html), `demo/${file} references external CDN asset`);
 
     // Semantic landmarks and ARIA invariants.
     const mainMatches = html.match(/<main\b/gi) || [];
@@ -150,7 +177,7 @@ function runExternalStandardValidators() {
   // Biome CSS and JS lint check.
   const biomeBin = findBinary([process.env.BIOME_BIN, "biome"]);
   if (biomeBin) {
-    execFileSync(biomeBin, ["lint", "css", "scripts"], { cwd: ROOT, stdio: "pipe" });
+    execFileSync(biomeBin, ["lint", "css", "js", "scripts"], { cwd: ROOT, stdio: "pipe" });
     ran.biome = true;
   } else if (requireExternalValidators) {
     throw new Error("VERIFY FAILED: biome binary is required when MONOGRAPH_UI_REQUIRE_VALIDATORS=1");
@@ -326,6 +353,7 @@ async function runBrowserQA() {
   const mimeTypes = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
     ".woff2": "font/woff2",
     ".svg": "image/svg+xml",
   };
@@ -354,8 +382,10 @@ async function runBrowserQA() {
     { url: "/demo/quant-ops-dark.html", width: 1440, height: 900, mobile: false, out: "desktop-quant-dark.png", contrast: true, checkPrint: true },
     { url: "/demo/pilot-deal-copilot.html", width: 1440, height: 900, mobile: false, out: "desktop-deal-a2ui.png", contrast: true },
     { url: "/demo/ghostbook-chapter.html", width: 1440, height: 960, mobile: false, out: "desktop-editorial-chapter.png", contrast: true },
+    { url: "/demo/slides.html", width: 1440, height: 900, mobile: false, out: "desktop-slides-overview.png", printOut: "print-slides.png", printViewport: { width: 1280, height: 720 }, contrast: true, checkPrint: true, checkScale: true, checkSlides: true },
     { url: "/demo/index.html", width: 1440, height: 900, mobile: false, out: null, contrast: true },
     { url: "/demo/quant-ops.html", width: 390, height: 980, mobile: true, out: "mobile-quant-telemetry.png", checkScale: true },
+    { url: "/demo/slides.html", width: 390, height: 900, mobile: true, out: "mobile-slides.png", checkScale: true },
     { url: "/demo/ghostteam-inbox.html", width: 390, height: 844, mobile: true, out: null },
     { url: "/demo/pilot-deal-copilot.html", width: 390, height: 844, mobile: true, out: null },
     { url: "/demo/ghostbook-chapter.html", width: 390, height: 844, mobile: true, out: null },
@@ -454,19 +484,116 @@ async function runBrowserQA() {
         await verifyOrWriteShot(c.out);
       }
 
+      // Layer 5c: Slide deck layout clipping, Present mode, Dark contrast, and 16:9 PDF geometry.
+      if (c.checkSlides) {
+        const clipAudit = await cdp.eval(`(() => {
+          return Array.from(document.querySelectorAll(".slide-frame")).map((el, i) => ({
+            slide: i + 1,
+            scrollHeight: el.scrollHeight,
+            clientHeight: el.clientHeight,
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+          }));
+        })()`);
+        assert(clipAudit.length === 5, `expected 5 slides in demo/slides.html, got ${clipAudit.length}`);
+        for (const s of clipAudit) {
+          assert(
+            s.scrollHeight <= s.clientHeight + 2 && s.scrollWidth <= s.clientWidth + 2,
+            `demo/slides.html slide ${s.slide} clipped (${s.scrollWidth}x${s.scrollHeight} > ${s.clientWidth}x${s.clientHeight})`
+          );
+        }
+
+        // Toggle Present mode, navigate to slide 2, capture screenshot, then exit.
+        await cdp.eval(`(() => {
+          document.querySelector("[data-slide-present]").click();
+          document.querySelector("[data-slide-next]").click();
+        })()`);
+        await new Promise((r) => setTimeout(r, 150));
+        const presentState = await cdp.eval(`(() => ({
+          presenting: document.querySelector(".slides-deck").classList.contains("is-presenting"),
+          counter: document.querySelector("[data-slide-counter]").textContent.trim(),
+          slide2Active: document.getElementById("slide-2").classList.contains("is-active"),
+        }))()`);
+        assert(presentState.presenting, "Present mode failed to activate on demo/slides.html");
+        assert(presentState.counter === "2 / 5" && presentState.slide2Active, `Expected slide 2 active in Present mode, got ${JSON.stringify(presentState)}`);
+        await verifyOrWriteShot("desktop-slides-present.png");
+
+        // Exit Present mode and return to slide 1, then verify Dark mode WCAG 2.1 AA contrast.
+        await cdp.eval(`(() => {
+          document.querySelector("[data-slide-present]").click();
+          document.querySelector("[data-slide-prev]").click();
+          document.querySelector("[data-slide-theme]").click();
+        })()`);
+        await new Promise((r) => setTimeout(r, 120));
+        const darkAudit = await cdp.eval(WCAG_CONTRAST_AUDIT_EXPR);
+        assert(
+          darkAudit.failures.length === 0,
+          `demo/slides.html dark mode failed WCAG 2.1 AA contrast: ${JSON.stringify(darkAudit.failures.slice(0, 5))}`
+        );
+        if (darkAudit.minRatio < minContrastOverall) minContrastOverall = darkAudit.minRatio;
+
+        // Restore Light mode before print/scale checks.
+        await cdp.eval(`(() => {
+          document.querySelector("[data-slide-theme]").click();
+          document.querySelector("[data-slide-theme]").click();
+          window.scrollTo(0, 0);
+        })()`);
+        await new Promise((r) => setTimeout(r, 120));
+
+        // Verify 16:9 named @page monograph-slide print CSS and PDF export (13.333in x 7.5in = 960 x 540 pt).
+        await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+        const slidePrintLayout = await cdp.eval(`(() => {
+          const coverGrid = document.querySelector(".slide-cover-grid");
+          const cols = document.querySelector(".slide-cols");
+          const stmtH2 = document.querySelector(".slide-statement h2");
+          return {
+            coverCols: coverGrid ? getComputedStyle(coverGrid).gridTemplateColumns.trim().split(/\\s+/).length : 0,
+            twoCols: cols ? getComputedStyle(cols).gridTemplateColumns.trim().split(/\\s+/).length : 0,
+            stmtFontPx: stmtH2 ? parseFloat(getComputedStyle(stmtH2).fontSize) : 0,
+          };
+        })()`);
+        assert(
+          slidePrintLayout.coverCols === 3 && slidePrintLayout.twoCols === 2 && slidePrintLayout.stmtFontPx >= 28,
+          `demo/slides.html print layout regression: ${JSON.stringify(slidePrintLayout)}`
+        );
+        const pdfRes = await cdp.send("Page.printToPDF", { preferCSSPageSize: true, printBackground: true });
+        await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
+        const pdfStr = Buffer.from(pdfRes.data, "base64").toString("latin1");
+        const mediaBoxes = Array.from(pdfStr.matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([0-9.]+)\s+([0-9.]+)\s*\]/g));
+        assert(mediaBoxes.length === 5, `expected 5 PDF pages from demo/slides.html, got ${mediaBoxes.length}`);
+        for (const mb of mediaBoxes) {
+          const wPt = Number(mb[1]);
+          const hPt = Number(mb[2]);
+          assert(
+            Math.abs(wPt - 960) <= 2 && Math.abs(hPt - 540) <= 2,
+            `expected 16:9 960x540 pt PDF page, got ${wPt}x${hPt} pt`
+          );
+        }
+      }
+
       // Layer 5a: Print media pure #000000 ink verification (both light and dark themes).
       if (c.checkPrint) {
+        if (c.printViewport) {
+          await cdp.send("Emulation.setDeviceMetricsOverride", {
+            width: c.printViewport.width,
+            height: c.printViewport.height,
+            deviceScaleFactor: 2,
+            mobile: false,
+          });
+        }
         await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
         const printState = await cdp.eval(`(() => {
           const b = getComputedStyle(document.body);
           const h = document.querySelector("h1");
           const topbar = document.querySelector(".topbar");
+          const toolbar = document.querySelector(".slides-toolbar");
           const pill = document.querySelector(".pill");
           return {
             bodyBg: b.backgroundColor,
             bodyColor: b.color,
             h1Color: h ? getComputedStyle(h).color : b.color,
             topbarDisplay: topbar ? getComputedStyle(topbar).display : "none",
+            toolbarDisplay: toolbar ? getComputedStyle(toolbar).display : "none",
             pillBg: pill ? getComputedStyle(pill).backgroundColor : "rgb(255, 255, 255)",
             pillColor: pill ? getComputedStyle(pill).color : "rgb(0, 0, 0)",
           };
@@ -475,10 +602,19 @@ async function runBrowserQA() {
           await verifyOrWriteShot(c.printOut);
         }
         await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
+        if (c.printViewport) {
+          await cdp.send("Emulation.setDeviceMetricsOverride", {
+            width: c.width,
+            height: c.height,
+            deviceScaleFactor: 2,
+            mobile: c.mobile,
+          });
+        }
         assert(printState.bodyBg === "rgb(255, 255, 255)", `${c.url} print bg must be pure white, got ${printState.bodyBg}`);
         assert(printState.bodyColor === "rgb(0, 0, 0)", `${c.url} print body ink must be pure black #000, got ${printState.bodyColor}`);
         assert(printState.h1Color === "rgb(0, 0, 0)", `${c.url} print h1 ink must be pure black #000, got ${printState.h1Color}`);
         assert(printState.topbarDisplay === "none", `${c.url} print must hide .topbar chrome, got ${printState.topbarDisplay}`);
+        assert(printState.toolbarDisplay === "none", `${c.url} print must hide .slides-toolbar chrome, got ${printState.toolbarDisplay}`);
         assert(printState.pillBg === "rgb(255, 255, 255)" && printState.pillColor === "rgb(0, 0, 0)", `${c.url} print pills must be pure #000 on #fff, got ${printState.pillColor} on ${printState.pillBg}`);
         printChecks++;
       }
@@ -500,9 +636,41 @@ async function runBrowserQA() {
 
       results.push({ url: c.url, viewport: `${c.width}x${c.height}`, ...metrics });
     }
+
+    // Layer 5d: Offline single-file file:// standalone HTML slide deck verification.
+    const packedHtml = packStandaloneSlides(fs.readFileSync(path.join(ROOT, "demo", "slides.html"), "utf8"));
+    assert(!/<link\b[^>]*rel=["']stylesheet["']/i.test(packedHtml), "packed offline slides must not retain external stylesheet links");
+    assert(!/<script\b[^>]*\bsrc=/i.test(packedHtml), "packed offline slides must not retain external script src attributes");
+    assert(!/https?:\/\//i.test(packedHtml), "packed offline slides must not reference external http(s) URLs");
+    assert(packedHtml.includes("data:font/woff2;base64,"), "packed offline slides must inline base64 WOFF2 fonts");
+
+    const packedPath = path.join(tmpDir, "standalone-slides.html");
+    fs.writeFileSync(packedPath, packedHtml, "utf8");
+    await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
+    await cdp.send("Page.navigate", { url: `file://${packedPath}` });
+    await new Promise((r) => setTimeout(r, 250));
+    const offlineState = await cdp.eval(`(async () => {
+      await document.fonts.ready;
+      document.querySelector("[data-slide-present]").click();
+      document.querySelector("[data-slide-next]").click();
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        fontsLoaded: Array.from(document.fonts).filter((f) => f.status === "loaded").length,
+        presenting: document.querySelector(".slides-deck").classList.contains("is-presenting"),
+        counter: document.querySelector("[data-slide-counter]").textContent.trim(),
+        topbarCount: document.querySelectorAll(".topbar").length,
+      };
+    })()`);
+    assert(offlineState.scrollWidth <= offlineState.clientWidth, `offline file:// slides overflowed (${offlineState.scrollWidth} > ${offlineState.clientWidth})`);
+    assert(offlineState.fontsLoaded > 0, "offline file:// slides failed to load embedded base64 WOFF2 fonts");
+    assert(offlineState.presenting && offlineState.counter === "2 / 5", `offline file:// Present navigation failed: ${JSON.stringify(offlineState)}`);
+    assert(offlineState.topbarCount === 0, "offline file:// packed slides should strip gallery .topbar");
+
     assert(cdp.consoleErrors.length === 0, `unexpected browser exceptions: ${cdp.consoleErrors.join("; ")}`);
     ws.close();
-    return { checks: results.length, minContrastRatio: minContrastOverall, printChecks, scaleChecks, visualDiffs };
+    return { checks: results.length, minContrastRatio: minContrastOverall, printChecks, scaleChecks, offlineFileVerified: true, visualDiffs };
   } finally {
     if (chrome) chrome.kill("SIGTERM");
     server.close();
