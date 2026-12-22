@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Zero-dependency single-file offline HTML slide deck packer for Monograph UI.
-// Inlines dist/monograph-slides.css, base64 WOFF2 fonts, and dist/monograph-slides.js
+// Inlines dist/monograph-slides.css (or monograph-slides-ko.css when Korean is detected
+// or --all-fonts / --ko-font is passed), base64 WOFF2 fonts, and dist/monograph-slides.js
 // so the output .html file opens directly over file:// with zero server or network access.
 
 import fs from "node:fs";
@@ -25,12 +26,15 @@ function inlineFontsInCSS(cssText, fontsDir) {
 
 export function packStandaloneSlides(inputHtml, opts = {}) {
   const rootDir = opts.rootDir || ROOT;
-  const cssPath = path.join(rootDir, "dist", "monograph-slides.css");
+  const hasKorean = /\blang=["']ko["']/i.test(inputHtml) || /[\uAC00-\uD7AF]/.test(inputHtml);
+  const useKoFont = opts.latinOnly ? false : Boolean(opts.allFonts || opts.koFont || hasKorean);
+  const cssFile = useKoFont ? "monograph-slides-ko.css" : "monograph-slides.css";
+  const cssPath = path.join(rootDir, "dist", cssFile);
   const jsPath = path.join(rootDir, "dist", "monograph-slides.js");
   const fontsDir = path.join(rootDir, "fonts");
 
   if (!fs.existsSync(cssPath) || !fs.existsSync(jsPath)) {
-    throw new Error("Missing dist/monograph-slides.{css,js}. Run node scripts/build.mjs first.");
+    throw new Error(`Missing dist/${cssFile} or dist/monograph-slides.js. Run node scripts/build.mjs first.`);
   }
 
   const inlinedCSS = inlineFontsInCSS(fs.readFileSync(cssPath, "utf8"), fontsDir);
@@ -76,6 +80,9 @@ export function packStandaloneSlides(inputHtml, opts = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const noJS = args.includes("--no-js");
+  const allFonts = args.includes("--all-fonts");
+  const koFont = args.includes("--ko-font");
+  const latinOnly = args.includes("--latin-only");
   const positional = args.filter((a) => !a.startsWith("--"));
   const inputPath = positional[0] ? path.resolve(positional[0]) : path.join(ROOT, "demo", "slides.html");
   const outputPath = positional[1]
@@ -83,7 +90,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     : path.join(ROOT, "dist", "standalone-slides-demo.html");
 
   const inputHtml = fs.readFileSync(inputPath, "utf8");
-  const packed = packStandaloneSlides(inputHtml, { includeJS: !noJS });
+  const packed = packStandaloneSlides(inputHtml, {
+    includeJS: !noJS,
+    allFonts,
+    koFont,
+    latinOnly,
+  });
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, packed, "utf8");
   const kb = (Buffer.byteLength(packed, "utf8") / 1024).toFixed(1);

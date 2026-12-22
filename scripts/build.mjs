@@ -24,6 +24,7 @@ export function buildBundlesContent() {
     `/* Monograph UI (${title}) — generated from ${parts.join(" + ")}. Do not edit dist/ directly. */\n`;
 
   const tokens = readCSS("tokens.css");
+  const fontsKoCSS = readCSS("fonts-ko.css");
   const consoleCSS = readCSS("console.css");
   const editorialCSS = readCSS("editorial.css");
   const slidesCSS = readCSS("slides.css");
@@ -34,6 +35,8 @@ export function buildBundlesContent() {
     "monograph-console.css": `${header("Console Bundle", ["css/tokens.css", "css/console.css"])}\n${tokens}\n\n${consoleCSS}\n`,
     "monograph-editorial.css": `${header("Editorial Bundle", ["css/tokens.css", "css/editorial.css"])}\n${tokens}\n\n${editorialCSS}\n`,
     "monograph-slides.css": `${header("Slides Bundle", ["css/tokens.css", "css/editorial.css", "css/slides.css"])}\n${tokens}\n\n${editorialCSS}\n\n${slidesCSS}\n`,
+    "monograph-slides-ko.css": `${header("Slides + Korean Font Bundle", ["css/tokens.css", "css/fonts-ko.css", "css/editorial.css", "css/slides.css"])}\n${tokens}\n\n${fontsKoCSS}\n\n${editorialCSS}\n\n${slidesCSS}\n`,
+    "monograph-fonts-ko.css": `${header("Opt-In Korean Font Layer", ["css/fonts-ko.css"])}\n${fontsKoCSS}\n`,
     "monograph-slides.js": `${header("Slides Progressive Controller", ["js/slides.js"])}\n${slidesJS}\n`,
   };
 }

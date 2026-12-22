@@ -675,9 +675,29 @@ async function runBrowserQA() {
     assert(offlineState.presenting && offlineState.counter === "2 / 8", `offline file:// Present navigation failed: ${JSON.stringify(offlineState)}`);
     assert(offlineState.topbarCount === 0, "offline file:// packed slides should strip gallery .topbar");
 
+    // Layer 5e: Full-font (--all-fonts) Korean offline file:// reproducibility verification.
+    const koSample = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>한국어 슬라이드 테스트</title><link rel="stylesheet" href="../dist/monograph-slides-ko.css"></head><body><main id="main-content"><div class="slides-deck" data-slides-deck="true"><div class="slide-frame slide-cover is-active"><div class="slide-cover-top"><div class="slide-kicker">기술 브리핑</div><h1 class="slide-title">결정론적 한국어 폰트 재현성 검증</h1><p class="slide-subtitle">오프라인 환경에서도 동일한 한글 타이포그래피를 유지합니다.</p></div></div></div></main><script src="../dist/monograph-slides.js" defer></script></body></html>`;
+    const packedKoHtml = packStandaloneSlides(koSample, { allFonts: true });
+    assert(packedKoHtml.includes('font-family: "Pretendard"'), "packed --all-fonts slides missing Pretendard @font-face");
+    const packedKoPath = path.join(tmpDir, "standalone-slides-ko.html");
+    fs.writeFileSync(packedKoPath, packedKoHtml, "utf8");
+    await cdp.send("Page.navigate", { url: `file://${packedKoPath}` });
+    await new Promise((r) => setTimeout(r, 250));
+    const koState = await cdp.eval(`(async () => {
+      await document.fonts.ready;
+      return {
+        pretendardLoaded: Array.from(document.fonts).some((f) => f.family.includes("Pretendard") && f.status === "loaded"),
+        wordBreak: getComputedStyle(document.querySelector(".slides-deck")).wordBreak,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      };
+    })()`);
+    assert(koState.pretendardLoaded, "offline file:// Korean slides failed to load vendored Pretendard font");
+    assert(koState.wordBreak === "keep-all", `offline Korean slides expected word-break: keep-all, got ${koState.wordBreak}`);
+    assert(!koState.overflow, "offline Korean slides overflowed horizontally");
+
     assert(cdp.consoleErrors.length === 0, `unexpected browser exceptions: ${cdp.consoleErrors.join("; ")}`);
     ws.close();
-    return { checks: results.length, minContrastRatio: minContrastOverall, printChecks, scaleChecks, offlineFileVerified: true, visualDiffs };
+    return { checks: results.length, minContrastRatio: minContrastOverall, printChecks, scaleChecks, offlineFileVerified: true, koreanFontVerified: true, visualDiffs };
   } finally {
     if (chrome) chrome.kill("SIGTERM");
     server.close();

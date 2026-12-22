@@ -62,6 +62,7 @@ Printing from either light or dark mode automatically strips navigation bars and
 | File | Footprint | Responsibility |
 | :--- | :---: | :--- |
 | `css/tokens.css` | 9.2 KB | `@layer` cascade, self-hosted `@font-face` rules, light and dark color tokens, `html.text-scale-lg` readability scale, and `#000000` `@media print` overrides |
+| `css/fonts-ko.css` | 1.1 KB | Opt-in SIL OFL-1.1 Korean `Pretendard` KS X 1001 subset (`400`, `600`, `700`) via `unicode-range` for bit-identical Hangul across macOS, Windows, and Linux |
 | `css/console.css` | 16 KB | Single top bar, flush-left 1280px rail, 4-column KPI strip, numbered tables with 390px mobile stacking, four-tone semantic pills, buttons, forms, callout bands, and A2UI panels |
 | `css/editorial.css` | 2.8 KB | 690px Literata reading prose, 960px breakout tables, blockquotes, code blocks, and editorial callouts |
 | `css/slides.css` | 34 KB | 16:9 editorial slide frames with `cqi` scaling, ink anchor panels, 5-stage pipelines, 2×2 lesson grids, timelines, theme-aware SVG diagrams, `.slides-theme-editorial` warm palette, `:lang(ko)` Korean rules, fullscreen Present mode, and `13.333in × 7.5in` pure `#000000` PDF export |
@@ -70,8 +71,10 @@ Printing from either light or dark mode automatically strips navigation bars and
 | `dist/monograph-console.css` | 25 KB | Concatenated console-only bundle (`tokens.css` + `console.css`) |
 | `dist/monograph-editorial.css` | 13 KB | Concatenated editorial-only bundle (`tokens.css` + `editorial.css`) |
 | `dist/monograph-slides.css` | 46 KB | Concatenated slide-deck bundle (`tokens.css` + `editorial.css` + `slides.css`) |
+| `dist/monograph-slides-ko.css` | 47 KB | Concatenated Korean/bilingual slide bundle (`tokens.css` + `fonts-ko.css` + `editorial.css` + `slides.css`) |
+| `dist/monograph-fonts-ko.css` | 1.2 KB | Standalone opt-in Korean `Pretendard` font layer for pairing with any bundle |
 | `dist/monograph-slides.js` | 5.7 KB | Standalone progressive slide controller generated from `js/slides.js` |
-| `fonts/*.woff2` | 308 KB | Self-hosted SIL OFL-1.1 variable Latin WOFF2 fonts with zero external CDN calls |
+| `fonts/*.woff2` | 1.1 MB | Self-hosted SIL OFL-1.1 fonts: 308 KB Latin (`Source Sans 3`, `Literata`, `JetBrains Mono`) + 806 KB opt-in Korean (`Pretendard` KS X 1001) |
 
 ## Quick Start
 
@@ -118,7 +121,15 @@ Or via Taskfile:
 task pack-slides -- demo/slides.html ./my-offline-deck.html
 ```
 
-Pass `--no-js` to generate a pure-HTML/CSS offline deck that still reads top-to-bottom and exports identical 16:9 PDFs with JavaScript disabled.
+Pass `--all-fonts` (or `--ko-font`) to inline all eight Latin and Korean `Pretendard` WOFF2 fonts for pixel-identical cross-OS Hangul reproducibility, `--latin-only` to force Latin-only packing, or `--no-js` to generate a pure-HTML/CSS offline deck that still reads top-to-bottom and exports identical 16:9 PDFs with JavaScript disabled. Korean decks (`lang="ko"` or Hangul text) automatically include the vendored `Pretendard` subset unless `--latin-only` is set.
+
+```bash
+node scripts/pack_slides.mjs --all-fonts demo/slides.html ./reproducible-deck.html
+```
+
+## Monograph Design Family
+
+Monograph UI is the framework-agnostic web interface and standalone slide companion to [wjkoh/hugo-theme-monograph](https://github.com/wjkoh/hugo-theme-monograph). Both repositories share identical SHA-256-verified self-hosted fonts (`Source Sans 3`, `Literata`, `JetBrains Mono`, and `Pretendard` KS X 1001), identical slide layout class names, `:lang(ko)` Korean typography rules, cohesive Institutional Navy and Warm Editorial Charcoal palettes, and pure `#000000` monochrome laser printouts.
 
 ### Themes and Accessibility Controls
 
