@@ -365,6 +365,7 @@ async function runBrowserQA() {
   try {
     chrome = spawn(chromeBin, [
       "--headless=new",
+      "--hide-scrollbars",
       "--disable-gpu",
       "--no-sandbox",
       "--disable-dev-shm-usage",
