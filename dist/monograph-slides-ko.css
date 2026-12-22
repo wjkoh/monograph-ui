@@ -534,6 +534,27 @@
     color: var(--muted);
     margin-top: 8px;
   }
+
+  .editorial-shell:lang(ko) .editorial-prose,
+  .editorial-shell:lang(ko) .editorial-h1,
+  .editorial-shell:lang(ko) .editorial-prose h2,
+  .editorial-shell:lang(ko) .editorial-prose h3 {
+    font-family: var(--font-sans);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  .editorial-shell:lang(ko) .editorial-prose {
+    font-size: clamp(1.0625rem, 1.03rem + 0.16vw, 1.15625rem);
+    line-height: 1.78;
+    letter-spacing: -0.01em;
+  }
+
+  .editorial-shell:lang(ko) .editorial-h1,
+  .editorial-shell:lang(ko) .editorial-prose h2 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
 }
 
 /* Editorial 16:9 Slide Decks Preset: Standalone Web, Present Mode, and Laser-Safe 16:9 PDF */
