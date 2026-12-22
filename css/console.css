@@ -1,6 +1,23 @@
 /* Institutional Console Preset: Dashboards, Operator Consoles, Client Pilots, and A2UI Surfaces */
 
 @layer layout {
+  .skip-link {
+    position: absolute;
+    inset-block-start: -100px;
+    inset-inline-start: 16px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--brand);
+    color: #ffffff;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus-visible {
+    inset-block-start: 12px;
+  }
+
   .topbar {
     background: var(--bg-paper);
     border-bottom: 1px solid var(--line);
@@ -63,7 +80,8 @@
     color: var(--ink);
     text-decoration: none;
   }
-  .nav-tab.active {
+  .nav-tab.active,
+  .nav-tab[aria-current="page"] {
     color: var(--brand-link);
     border-bottom-color: var(--brand-link);
     font-weight: 600;
@@ -149,6 +167,7 @@
     margin: 6px 0 0;
     font-size: var(--text-base);
     color: var(--muted);
+    max-width: 76ch;
   }
   .page-actions {
     display: flex;
@@ -168,6 +187,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     align-items: start;
+  }
+  .grid-7-5 > *,
+  .grid-2 > * {
+    min-inline-size: 0;
   }
 
   @media (max-width: 960px) {
@@ -301,12 +324,12 @@
     align-items: center;
     justify-content: center;
     min-width: 20px;
-    height: 18px;
+    height: 20px;
     padding: 0 6px;
     border-radius: 999px;
     background: var(--brand-soft);
     color: var(--brand-link);
-    font-size: 0.71875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     margin-left: 6px;
     font-variant-numeric: tabular-nums;
@@ -327,8 +350,15 @@
     background: var(--bg-paper);
     color: var(--ink);
     cursor: pointer;
+    touch-action: manipulation;
     text-decoration: none;
     white-space: nowrap;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
   }
   .btn:hover {
     background: var(--bg-subtle);
@@ -455,7 +485,7 @@
   .row-sub {
     display: block;
     margin-top: 2px;
-    font-size: 0.78125rem;
+    font-size: var(--text-xs);
     color: var(--muted);
   }
 
@@ -535,6 +565,16 @@
     font-size: 0.875rem;
     line-height: 1.45;
   }
+  .input:disabled,
+  .textarea:disabled {
+    background: var(--bg-subtle);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  .input[aria-invalid="true"],
+  .textarea[aria-invalid="true"] {
+    border-color: var(--bad);
+  }
   .textarea {
     min-height: 86px;
     resize: vertical;
@@ -604,8 +644,9 @@
   }
   .a2ui-lead {
     margin: 0 0 12px;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     color: var(--ink-2);
+    max-width: 65ch;
   }
   .a2ui-table {
     margin-bottom: 14px;
@@ -633,5 +674,30 @@
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
+  }
+
+  /* Fitts's Law touch ergonomics on phones and tablets (>= 44px touch targets) */
+  @media (pointer: coarse) {
+    .btn,
+    .seg-btn,
+    .nav-tab,
+    .input {
+      min-height: 44px;
+    }
+  }
+
+  /* High-contrast OS accessibility (Windows High Contrast / Forced Colors) */
+  @media (forced-colors: active) {
+    .btn-primary,
+    .seg-btn.active {
+      border: 2px solid Highlight;
+      forced-color-adjust: auto;
+    }
+    .pill,
+    .paper-panel,
+    .callout-brand,
+    .a2ui-surface {
+      border: 1px solid CanvasText;
+    }
   }
 }

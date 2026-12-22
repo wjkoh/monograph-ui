@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Zero-dependency static audit, integrity check, and headless Chromium Visual QA for Monograph UI.
+// Six-layer standards, WCAG 2.1 AA contrast, print, and headless Chromium QA verifier for Monograph UI.
+// Uses only Node.js built-in modules with optional (or CI-required) Biome and W3C vnu validation.
 
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -11,6 +12,7 @@ import { buildBundlesContent, computeChecksums } from "./build.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const writeScreenshots = process.argv.includes("--write-screenshots");
 const skipBrowser = process.argv.includes("--skip-browser");
+const requireExternalValidators = process.env.MONOGRAPH_UI_REQUIRE_VALIDATORS === "1";
 
 function assert(cond, msg) {
   if (!cond) {
@@ -18,64 +20,92 @@ function assert(cond, msg) {
   }
 }
 
+function findBinary(names) {
+  for (const name of names) {
+    if (!name) continue;
+    if (path.isAbsolute(name) && fs.existsSync(name)) return name;
+    try {
+      const p = execFileSync("which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      if (p) return p;
+    } catch {}
+  }
+  return "";
+}
+
+function stripCSSComments(content) {
+  return content.replace(/\/\*[\s\S]*?\*\//g, "");
+}
+
 function checkBalancedBraces(filePath, content) {
+  const clean = stripCSSComments(content);
   let depth = 0;
-  let inComment = false;
-  for (let i = 0; i < content.length; i++) {
-    const ch = content[i];
-    const next = content[i + 1];
-    if (!inComment && ch === "/" && next === "*") {
-      inComment = true;
-      i++;
-      continue;
-    }
-    if (inComment && ch === "*" && next === "/") {
-      inComment = false;
-      i++;
-      continue;
-    }
-    if (inComment) continue;
-    if (ch === "{") depth++;
-    if (ch === "}") depth--;
+  for (let i = 0; i < clean.length; i++) {
+    if (clean[i] === "{") depth++;
+    if (clean[i] === "}") depth--;
     assert(depth >= 0, `${filePath}: unexpected closing brace at offset ${i}`);
   }
   assert(depth === 0, `${filePath}: unclosed braces remaining (depth=${depth})`);
 }
 
 function runStaticAudits() {
-  // 1. Verify dist/ bundles match css/ sources with zero drift.
+  // Layer 1: Bundle and SHA-256 cryptographic integrity.
   const expectedBundles = buildBundlesContent();
   for (const [name, expected] of Object.entries(expectedBundles)) {
     const actualPath = path.join(ROOT, "dist", name);
     assert(fs.existsSync(actualPath), `missing dist/${name} (run node scripts/build.mjs)`);
-    const actual = fs.readFileSync(actualPath, "utf8");
-    assert(actual === expected, `dist/${name} is out of sync with css/ (run node scripts/build.mjs)`);
+    assert(fs.readFileSync(actualPath, "utf8") === expected, `dist/${name} is stale (run node scripts/build.mjs)`);
   }
-
-  // 2. Verify SHA256SUMS matches disk.
   const sumsPath = path.join(ROOT, "SHA256SUMS");
   assert(fs.existsSync(sumsPath), "missing SHA256SUMS (run node scripts/build.mjs)");
-  const expectedSums = computeChecksums();
-  const actualSums = fs.readFileSync(sumsPath, "utf8");
-  assert(actualSums === expectedSums, "SHA256SUMS is stale (run node scripts/build.mjs)");
+  assert(fs.readFileSync(sumsPath, "utf8") === computeChecksums(), "SHA256SUMS is stale (run node scripts/build.mjs)");
 
-  // 3. Audit CSS files for syntax, layers, dark mode, print standard, and zero external URLs.
+  // Layer 2: CSS standards, custom-property integrity, and script syntax checks.
   const cssFiles = fs.readdirSync(path.join(ROOT, "css")).filter((f) => f.endsWith(".css")).sort();
   assert(cssFiles.length >= 3, "expected at least 3 source CSS files");
-  for (const file of cssFiles) {
-    const content = fs.readFileSync(path.join(ROOT, "css", file), "utf8");
-    checkBalancedBraces(`css/${file}`, content);
-    assert(!/url\(\s*['"]?https?:/i.test(content), `css/${file} must not reference external http(s) URLs`);
-  }
-  const tokensCSS = fs.readFileSync(path.join(ROOT, "css", "tokens.css"), "utf8");
-  assert(tokensCSS.includes("@layer reset, tokens, base, layout, components, print;"), "tokens.css missing @layer declaration");
-  assert(tokensCSS.includes(':root[data-theme="dark"]'), "tokens.css missing dark theme tokens");
-  assert(tokensCSS.includes("html.text-scale-lg"), "tokens.css missing large-text readability scale");
-  assert(tokensCSS.includes("@media print") && tokensCSS.includes("#000000"), "tokens.css missing pure #000000 print rules");
 
-  // 4. Audit demo HTML pages for strict CSP hygiene (zero inline styles, scripts, or external CDNs).
+  const declaredTokens = new Set();
+  const tokensRaw = fs.readFileSync(path.join(ROOT, "css", "tokens.css"), "utf8");
+  for (const match of stripCSSComments(tokensRaw).matchAll(/(--[a-z0-9-]+)\s*:/gi)) {
+    declaredTokens.add(match[1]);
+  }
+  assert(declaredTokens.size >= 30, `expected >= 30 declared design tokens, got ${declaredTokens.size}`);
+
+  for (const file of cssFiles) {
+    const raw = fs.readFileSync(path.join(ROOT, "css", file), "utf8");
+    const clean = stripCSSComments(raw);
+    checkBalancedBraces(`css/${file}`, raw);
+    assert(!/url\(\s*['"]?https?:/i.test(clean), `css/${file} must not reference external http(s) URLs`);
+
+    // Verify every var(--token) resolves to a declared token in tokens.css.
+    for (const match of clean.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)) {
+      assert(declaredTokens.has(match[1]), `css/${file} references undeclared token ${match[1]}`);
+    }
+
+    // Disallow !important outside @layer print.
+    const withoutPrint = clean.replace(/@layer\s+print\s*\{[\s\S]*$/m, "");
+    assert(!/!important\b/i.test(withoutPrint), `css/${file} must not use !important outside @layer print`);
+  }
+
+  assert(tokensRaw.includes("@layer reset, tokens, base, layout, components, print;"), "tokens.css missing @layer declaration");
+  assert(tokensRaw.includes(':root[data-theme="dark"]'), "tokens.css missing dark theme tokens");
+  assert(tokensRaw.includes(':root[data-theme="auto"]'), "tokens.css missing system-auto dark theme tokens");
+  assert(tokensRaw.includes("html.text-scale-lg"), "tokens.css missing large-text readability scale");
+  assert(tokensRaw.includes("prefers-reduced-motion"), "tokens.css missing prefers-reduced-motion guard");
+  assert(tokensRaw.includes("@media print") && tokensRaw.includes("#000000"), "tokens.css missing pure #000000 print rules");
+
+  const consoleRaw = fs.readFileSync(path.join(ROOT, "css", "console.css"), "utf8");
+  assert(consoleRaw.includes("forced-colors: active"), "console.css missing forced-colors high-contrast support");
+  assert(consoleRaw.includes("pointer: coarse"), "console.css missing coarse-pointer >= 44px touch ergonomics");
+
+  // Node syntax validation on repo scripts.
+  for (const script of ["scripts/build.mjs", "scripts/verify.mjs"]) {
+    execFileSync(process.execPath, ["--check", path.join(ROOT, script)], { stdio: "pipe" });
+  }
+
+  // Layer 3: HTML5 semantic, ARIA, and strict CSP audits.
   const demoFiles = fs.readdirSync(path.join(ROOT, "demo")).filter((f) => f.endsWith(".html")).sort();
-  assert(demoFiles.length >= 5, "expected at least 5 demo HTML files");
+  assert(demoFiles.length >= 6, "expected at least 6 demo HTML files");
+
   for (const file of demoFiles) {
     const html = fs.readFileSync(path.join(ROOT, "demo", file), "utf8");
     assert(html.startsWith("<!doctype html>"), `demo/${file} missing <!doctype html>`);
@@ -85,29 +115,63 @@ function runStaticAudits() {
     assert(!/\sstyle\s*=/i.test(html), `demo/${file} contains forbidden inline style attribute`);
     assert(!/<script\b/i.test(html), `demo/${file} contains forbidden <script> tag`);
     assert(!/<(link|img)\b[^>]+https?:\/\//i.test(html), `demo/${file} references external CDN asset`);
+
+    // Semantic landmarks and ARIA invariants.
+    const mainMatches = html.match(/<main\b/gi) || [];
+    assert(mainMatches.length === 1, `demo/${file} must have exactly one <main> landmark (got ${mainMatches.length})`);
+    assert(html.includes('id="main-content"'), `demo/${file} missing id="main-content" target`);
+    assert(html.includes('class="skip-link" href="#main-content"'), `demo/${file} missing skip-to-content link`);
+    assert(html.includes('aria-current="page"'), `demo/${file} missing aria-current="page" on active nav tab`);
+
+    // Zero duplicate element IDs.
+    const seenIDs = new Set();
+    for (const m of html.matchAll(/\bid="([^"]+)"/g)) {
+      assert(!seenIDs.has(m[1]), `demo/${file} has duplicate id="${m[1]}"`);
+      seenIDs.add(m[1]);
+    }
+
+    // Every input/textarea/select with an id must have a matching <label for="...">.
+    const labelTargets = new Set(Array.from(html.matchAll(/<label\b[^>]*\bfor="([^"]+)"/g), (m) => m[1]));
+    for (const m of html.matchAll(/<(?:input|textarea|select)\b[^>]*\bid="([^"]+)"/g)) {
+      assert(labelTargets.has(m[1]), `demo/${file} form control id="${m[1]}" missing matching <label for="${m[1]}">`);
+    }
   }
 
-  return { cssFiles: cssFiles.length, demoFiles: demoFiles.length };
+  return { cssFiles: cssFiles.length, demoFiles: demoFiles.length, declaredTokens: declaredTokens.size };
 }
 
-function findChromeBinary() {
-  const candidates = [
-    process.env.CHROME_BIN,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-    "/usr/bin/google-chrome",
-  ].filter(Boolean);
-  for (const c of candidates) {
-    if (fs.existsSync(c)) return c;
+function runExternalStandardValidators() {
+  const ran = { biome: false, vnu: false };
+
+  // Biome CSS and JS lint check.
+  const biomeBin = findBinary([process.env.BIOME_BIN, "biome"]);
+  if (biomeBin) {
+    execFileSync(biomeBin, ["lint", "css", "scripts"], { cwd: ROOT, stdio: "pipe" });
+    ran.biome = true;
+  } else if (requireExternalValidators) {
+    throw new Error("VERIFY FAILED: biome binary is required when MONOGRAPH_UI_REQUIRE_VALIDATORS=1");
   }
-  for (const bin of ["chromium", "google-chrome", "chromium-browser"]) {
-    try {
-      const p = execFileSync("which", [bin], { encoding: "utf8" }).trim();
-      if (p) return p;
-    } catch {}
+
+  // W3C Nu HTML5 Checker (vnu).
+  const vnuBin = findBinary([process.env.VNU_BIN, "vnu"]);
+  const vnuJar = process.env.VNU_JAR && fs.existsSync(process.env.VNU_JAR) ? process.env.VNU_JAR : "";
+  const demoPaths = fs
+    .readdirSync(path.join(ROOT, "demo"))
+    .filter((f) => f.endsWith(".html"))
+    .sort()
+    .map((f) => path.join(ROOT, "demo", f));
+
+  if (vnuBin) {
+    execFileSync(vnuBin, ["--Werror", "--skip-non-html", ...demoPaths], { cwd: ROOT, stdio: "pipe" });
+    ran.vnu = true;
+  } else if (vnuJar) {
+    execFileSync("java", ["-jar", vnuJar, "--Werror", "--skip-non-html", ...demoPaths], { cwd: ROOT, stdio: "pipe" });
+    ran.vnu = true;
+  } else if (requireExternalValidators) {
+    throw new Error("VERIFY FAILED: vnu (W3C Nu HTML Checker) is required when MONOGRAPH_UI_REQUIRE_VALIDATORS=1");
   }
-  return "";
+
+  return ran;
 }
 
 class CDPClient {
@@ -162,8 +226,94 @@ async function waitForCDP(port) {
   throw new Error("Timed out waiting for Chrome DevTools Protocol");
 }
 
+// Browser-side WCAG 2.1 AA contrast evaluator (compositing semi-transparent backgrounds accurately).
+const WCAG_CONTRAST_AUDIT_EXPR = `(() => {
+  function parseRGBA(str) {
+    const m = str && str.match(/rgba?\\(\\s*(\\d+(?:\\.\\d+)?)[,\\s]+(\\d+(?:\\.\\d+)?)[,\\s]+(\\d+(?:\\.\\d+)?)(?:\\s*[,/]\\s*(\\d+(?:\\.\\d+)?))?\\s*\\)/i);
+    if (!m) return null;
+    return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+  }
+  function composite(fg, bg) {
+    const a = fg[3];
+    return [
+      fg[0] * a + bg[0] * (1 - a),
+      fg[1] * a + bg[1] * (1 - a),
+      fg[2] * a + bg[2] * (1 - a),
+      1,
+    ];
+  }
+  function effectiveBg(el) {
+    const layers = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      const c = parseRGBA(getComputedStyle(cur).backgroundColor);
+      if (c && c[3] > 0) layers.push(c);
+      cur = cur.parentElement;
+    }
+    let acc = [255, 255, 255, 1];
+    for (let i = layers.length - 1; i >= 0; i--) {
+      acc = composite(layers[i], acc);
+    }
+    return acc;
+  }
+  function relLum(rgb) {
+    const c = rgb.slice(0, 3).map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(fg, bg) {
+    const l1 = relLum(fg);
+    const l2 = relLum(bg);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  const selectors = "h1,h2,h3,p,a,td,th,button,label,.pill,.kpi-label,.kpi-value,.kpi-meta,.row-sub,.editorial-byline,.editorial-caption";
+  const failures = [];
+  let checked = 0;
+  let minRatio = 21;
+  for (const el of document.querySelectorAll(selectors)) {
+    if (el.classList.contains("skip-link")) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) continue;
+    const text = (el.textContent || "").trim();
+    if (!text) continue;
+    const style = getComputedStyle(el);
+    const fg = parseRGBA(style.color);
+    if (!fg) continue;
+    const bg = effectiveBg(el);
+    const blendedFg = composite(fg, bg);
+    const ratio = contrast(blendedFg, bg);
+    const sizePx = parseFloat(style.fontSize) || 14;
+    const weight = parseInt(style.fontWeight, 10) || 400;
+    const isLarge = sizePx >= 24 || (sizePx >= 18.66 && weight >= 700);
+    const threshold = isLarge ? 3.0 : 4.5;
+    checked++;
+    if (ratio < minRatio) minRatio = ratio;
+    if (ratio < threshold) {
+      failures.push({
+        tag: el.tagName.toLowerCase(),
+        cls: el.className,
+        text: text.slice(0, 40),
+        ratio: Number(ratio.toFixed(2)),
+        threshold,
+      });
+    }
+  }
+  return { checked, minRatio: Number(minRatio.toFixed(2)), failures };
+})()`;
+
 async function runBrowserQA() {
-  const chromeBin = findChromeBinary();
+  const chromeBin = findBinary([
+    process.env.CHROME_BIN,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "chromium",
+    "google-chrome",
+    "chromium-browser",
+  ]);
   assert(chromeBin !== "", "headless Chrome/Chromium binary not found (set CHROME_BIN)");
 
   const mimeTypes = {
@@ -192,13 +342,13 @@ async function runBrowserQA() {
   if (writeScreenshots) fs.mkdirSync(outDir, { recursive: true });
 
   const checks = [
-    { url: "/demo/ghostteam-inbox.html", width: 1440, height: 920, mobile: false, out: "desktop-ops-inbox.png" },
-    { url: "/demo/quant-ops.html", width: 1440, height: 900, mobile: false, out: "desktop-quant-telemetry.png" },
-    { url: "/demo/quant-ops-dark.html", width: 1440, height: 900, mobile: false, out: "desktop-quant-dark.png" },
-    { url: "/demo/pilot-deal-copilot.html", width: 1440, height: 900, mobile: false, out: "desktop-deal-a2ui.png" },
-    { url: "/demo/ghostbook-chapter.html", width: 1440, height: 960, mobile: false, out: "desktop-editorial-chapter.png" },
-    { url: "/demo/index.html", width: 1440, height: 900, mobile: false, out: null },
-    { url: "/demo/quant-ops.html", width: 390, height: 980, mobile: true, out: "mobile-quant-telemetry.png" },
+    { url: "/demo/ghostteam-inbox.html", width: 1440, height: 980, mobile: false, out: "desktop-ops-inbox.png", contrast: true },
+    { url: "/demo/quant-ops.html", width: 1440, height: 900, mobile: false, out: "desktop-quant-telemetry.png", printOut: "print-quant-telemetry.png", contrast: true, checkPrint: true, checkScale: true },
+    { url: "/demo/quant-ops-dark.html", width: 1440, height: 900, mobile: false, out: "desktop-quant-dark.png", contrast: true, checkPrint: true },
+    { url: "/demo/pilot-deal-copilot.html", width: 1440, height: 900, mobile: false, out: "desktop-deal-a2ui.png", contrast: true },
+    { url: "/demo/ghostbook-chapter.html", width: 1440, height: 960, mobile: false, out: "desktop-editorial-chapter.png", contrast: true },
+    { url: "/demo/index.html", width: 1440, height: 900, mobile: false, out: null, contrast: true },
+    { url: "/demo/quant-ops.html", width: 390, height: 980, mobile: true, out: "mobile-quant-telemetry.png", checkScale: true },
     { url: "/demo/ghostteam-inbox.html", width: 390, height: 844, mobile: true, out: null },
     { url: "/demo/pilot-deal-copilot.html", width: 390, height: 844, mobile: true, out: null },
     { url: "/demo/ghostbook-chapter.html", width: 390, height: 844, mobile: true, out: null },
@@ -228,7 +378,12 @@ async function runBrowserQA() {
     await cdp.send("Runtime.enable");
 
     const results = [];
+    let minContrastOverall = 21;
+    let printChecks = 0;
+    let scaleChecks = 0;
+
     for (const c of checks) {
+      await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
       await cdp.send("Emulation.setDeviceMetricsOverride", {
         width: c.width,
         height: c.height,
@@ -237,6 +392,7 @@ async function runBrowserQA() {
       });
       await cdp.send("Page.navigate", { url: `http://127.0.0.1:${port}${c.url}` });
       await new Promise((r) => setTimeout(r, 250));
+
       const metrics = await cdp.eval(`(async () => {
         await document.fonts.ready;
         return {
@@ -250,14 +406,70 @@ async function runBrowserQA() {
         `${c.url} at ${c.width}x${c.height} overflowed horizontally (${metrics.scrollWidth} > ${metrics.clientWidth})`
       );
       assert(metrics.fontsLoaded > 0, `${c.url}: expected self-hosted fonts to load`);
+
+      // Layer 4: Computed WCAG 2.1 AA contrast audit.
+      if (c.contrast) {
+        const audit = await cdp.eval(WCAG_CONTRAST_AUDIT_EXPR);
+        assert(
+          audit.failures.length === 0,
+          `${c.url} failed WCAG 2.1 AA contrast: ${JSON.stringify(audit.failures.slice(0, 5))}`
+        );
+        if (audit.minRatio < minContrastOverall) minContrastOverall = audit.minRatio;
+      }
+
       if (writeScreenshots && c.out) {
         await cdp.screenshot(path.join(outDir, c.out));
       }
+
+      // Layer 5a: Print media pure #000000 ink verification (both light and dark themes).
+      if (c.checkPrint) {
+        await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+        const printState = await cdp.eval(`(() => {
+          const b = getComputedStyle(document.body);
+          const h = document.querySelector("h1");
+          const topbar = document.querySelector(".topbar");
+          const pill = document.querySelector(".pill");
+          return {
+            bodyBg: b.backgroundColor,
+            bodyColor: b.color,
+            h1Color: h ? getComputedStyle(h).color : b.color,
+            topbarDisplay: topbar ? getComputedStyle(topbar).display : "none",
+            pillBg: pill ? getComputedStyle(pill).backgroundColor : "rgb(255, 255, 255)",
+            pillColor: pill ? getComputedStyle(pill).color : "rgb(0, 0, 0)",
+          };
+        })()`);
+        if (writeScreenshots && c.printOut) {
+          await cdp.screenshot(path.join(outDir, c.printOut));
+        }
+        await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
+        assert(printState.bodyBg === "rgb(255, 255, 255)", `${c.url} print bg must be pure white, got ${printState.bodyBg}`);
+        assert(printState.bodyColor === "rgb(0, 0, 0)", `${c.url} print body ink must be pure black #000, got ${printState.bodyColor}`);
+        assert(printState.h1Color === "rgb(0, 0, 0)", `${c.url} print h1 ink must be pure black #000, got ${printState.h1Color}`);
+        assert(printState.topbarDisplay === "none", `${c.url} print must hide .topbar chrome, got ${printState.topbarDisplay}`);
+        assert(printState.pillBg === "rgb(255, 255, 255)" && printState.pillColor === "rgb(0, 0, 0)", `${c.url} print pills must be pure #000 on #fff, got ${printState.pillColor} on ${printState.pillBg}`);
+        printChecks++;
+      }
+
+      // Layer 5b: Large readability scale (html.text-scale-lg) with zero horizontal overflow.
+      if (c.checkScale) {
+        const scaleState = await cdp.eval(`(() => {
+          const before = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          document.documentElement.classList.add("text-scale-lg");
+          const after = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+          document.documentElement.classList.remove("text-scale-lg");
+          return { before, after, overflow };
+        })()`);
+        assert(scaleState.after > scaleState.before * 1.1, `${c.url} html.text-scale-lg did not scale root font-size`);
+        assert(!scaleState.overflow, `${c.url} at ${c.width}x${c.height} overflowed horizontally under text-scale-lg`);
+        scaleChecks++;
+      }
+
       results.push({ url: c.url, viewport: `${c.width}x${c.height}`, ...metrics });
     }
     assert(cdp.consoleErrors.length === 0, `unexpected browser exceptions: ${cdp.consoleErrors.join("; ")}`);
     ws.close();
-    return results;
+    return { checks: results.length, minContrastRatio: minContrastOverall, printChecks, scaleChecks };
   } finally {
     if (chrome) chrome.kill("SIGTERM");
     server.close();
@@ -267,5 +479,6 @@ async function runBrowserQA() {
 }
 
 const staticSummary = runStaticAudits();
-const browserResults = skipBrowser ? [] : await runBrowserQA();
-console.log(JSON.stringify({ ok: true, staticSummary, browserChecks: browserResults.length, screenshotsWritten: writeScreenshots }, null, 2));
+const externalValidators = runExternalStandardValidators();
+const browserSummary = skipBrowser ? null : await runBrowserQA();
+console.log(JSON.stringify({ ok: true, staticSummary, externalValidators, browserSummary, screenshotsWritten: writeScreenshots }, null, 2));

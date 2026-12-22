@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>GhostTeam Control Plane · Monograph UI</title>
-  <link rel="stylesheet" href="../css/tokens.css" />
-  <link rel="stylesheet" href="../css/console.css" />
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/console.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand-mark" href="index.html"><span class="brand-square">GT</span>GhostTeam</a>
       <nav class="nav-tabs" aria-label="Primary">
-        <a class="nav-tab active" href="#">Approval Inbox <span class="pill-count">3</span></a>
+        <a class="nav-tab active" aria-current="page" href="#">Approval Inbox <span class="pill-count">3</span></a>
         <a class="nav-tab" href="#">Dev Pipeline</a>
         <a class="nav-tab" href="#">Activity</a>
       </nav>
@@ -23,7 +24,7 @@
     </div>
   </header>
 
-  <main class="page">
+  <main id="main-content" class="page">
     <div class="page-head">
       <div>
         <h1 class="page-title">Approval Inbox and Operations</h1>
@@ -77,7 +78,7 @@ Reference: Chapter 4 Reliability and Rollouts</textarea>
           </div>
           <div class="field">
             <label for="draft-reason">Redraft Guidance or Rejection Reason</label>
-            <input id="draft-reason" class="input" type="text" placeholder="Optional instructions for redraft or rejection audit log" />
+            <input id="draft-reason" class="input" type="text" placeholder="Optional instructions for redraft or rejection audit log">
           </div>
           <div class="record-actions">
             <button class="btn btn-primary" type="button">Approve and Send</button>
@@ -93,7 +94,7 @@ Reference: Chapter 4 Reliability and Rollouts</textarea>
           </div>
           <div class="tg-bubble">
             <div class="tg-sender">GhostTeam</div>
-            Bob, can you confirm the read-replica failover timeout for v1.2 before Friday's release cut?<br /><br />
+            Bob, can you confirm the read-replica failover timeout for v1.2 before Friday's release cut?<br><br>
             <a href="#">Chapter 4: Reliability and Rollouts ↗</a>
           </div>
           <div class="tg-kb">

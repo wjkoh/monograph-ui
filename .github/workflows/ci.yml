@@ -20,5 +20,18 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run static audits, SHA-256 checks, and headless Chromium visual QA
+      - name: Setup Biome
+        uses: biomejs/setup-biome@v2
+        with:
+          version: "2.0.0"
+
+      - name: Install W3C Nu HTML5 Checker (vnu)
+        run: |
+          mkdir -p /tmp/vnu
+          curl -fsSL -o /tmp/vnu/vnu.jar https://github.com/validator/validator/releases/download/20.6.30/vnu.jar
+          echo "VNU_JAR=/tmp/vnu/vnu.jar" >> "$GITHUB_ENV"
+
+      - name: Run 6-layer standard, WCAG 2.1 AA contrast, print, and headless Chromium QA
+        env:
+          MONOGRAPH_UI_REQUIRE_VALIDATORS: "1"
         run: node scripts/verify.mjs

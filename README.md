@@ -39,6 +39,12 @@ Pair `editorial.css` for 690px Literata reading prose and 960px breakout tables.
 | :---: | :---: |
 | ![Editorial Technical Chapter](docs/screenshots/desktop-editorial-chapter.png) | ![390px Mobile Console Stack](docs/screenshots/mobile-quant-telemetry.png) |
 
+### Monochrome Laser Print Mode (`@media print`)
+
+Printing from either light or dark mode automatically strips navigation bars and interactive buttons, switches all text, borders, pills, and vector strokes to pure `#000000` on `#ffffff` paper with zero halftone gray dithering, repeats table headers across page breaks, and avoids splitting rows or callout bands.
+
+![Monochrome Laser Printout](docs/screenshots/print-quant-telemetry.png)
+
 ## Architecture
 
 | File | Footprint | Responsibility |
@@ -99,14 +105,27 @@ Copy `dist/monograph-console.css` (or `dist/monograph-ui.css`) and `fonts/` into
 
 ## Verification and Visual QA
 
-Every check runs offline with zero npm packages using Node.js built-in modules and headless Chromium:
+Every check runs offline with zero npm packages using Node.js built-in modules, headless Chromium, Biome, and the W3C Nu HTML5 Checker (`vnu`):
 
 ```bash
 node scripts/build.mjs
 node scripts/verify.mjs
 ```
 
-`scripts/verify.mjs` enforces bundle freshness against `css/`, cryptographic verification against [SHA256SUMS](SHA256SUMS), balanced CSS syntax, zero external CDN URLs, strict CSP HTML hygiene with zero inline styles or scripts, loaded self-hosted fonts, and zero horizontal overflow across 11 desktop and 390px mobile browser checks.
+Inside `nix develop`, run the strict gate requiring Biome and W3C `vnu`:
+
+```bash
+task verify:strict
+```
+
+The six-layer verifier enforces:
+
+1. **Bundle and SHA-256 integrity:** Verifies `dist/` bundles match `css/` sources with zero drift and matches [SHA256SUMS](SHA256SUMS).
+2. **CSS and JS standards:** Checks balanced syntax, `@layer` order, zero external CDN URLs, zero undefined `var(--token)` references, zero screen `!important` overrides, `node --check`, and `biome lint`.
+3. **W3C HTML5 and ARIA landmarks:** Enforces `vnu --Werror`, single `<main id="main-content">`, skip-to-content links, `aria-current="page"`, unique IDs, `<label for>` matching, and zero inline styles or scripts.
+4. **Computed WCAG 2.1 AA contrast:** Evaluates real rendered foreground and background luminance across both light and obsidian dark themes (`>= 4.5:1` normal text, `>= 3.0:1` large text).
+5. **Monochrome print and readability scale:** Verifies `@media print` renders pure `rgb(0, 0, 0)` on `rgb(255, 255, 255)` with navigation hidden, and `html.text-scale-lg` scales 115% with zero overflow.
+6. **Responsive visual QA:** Verifies zero horizontal overflow (`scrollWidth <= clientWidth`), loaded self-hosted fonts, and zero browser exceptions across 11 desktop and 390px mobile checks.
 
 To regenerate all screenshots under `docs/screenshots/`:
 

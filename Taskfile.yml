@@ -6,10 +6,21 @@ tasks:
     cmds:
       - node scripts/build.mjs
 
+  lint:
+    desc: Run Biome CSS/JS lint and W3C vnu HTML5 validation (requires nix develop)
+    cmds:
+      - biome lint css scripts
+      - vnu --Werror --skip-non-html demo/*.html
+
   verify:
-    desc: Run static CSS/HTML CSP audits, SHA-256 checks, and headless Chromium visual QA
+    desc: Run 6-layer standard, WCAG 2.1 AA contrast, print, and headless Chromium QA
     cmds:
       - node scripts/verify.mjs
+
+  verify:strict:
+    desc: Run full verification requiring Biome and W3C vnu validators
+    cmds:
+      - MONOGRAPH_UI_REQUIRE_VALIDATORS=1 node scripts/verify.mjs
 
   screenshots:
     desc: Rebuild bundles and regenerate all docs/screenshots/*.png assets
