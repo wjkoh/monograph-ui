@@ -1,0 +1,18 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Build concatenated CSS bundles under dist/ and update SHA256SUMS
+    cmds:
+      - node scripts/build.mjs
+
+  verify:
+    desc: Run static CSS/HTML CSP audits, SHA-256 checks, and headless Chromium visual QA
+    cmds:
+      - node scripts/verify.mjs
+
+  screenshots:
+    desc: Rebuild bundles and regenerate all docs/screenshots/*.png assets
+    deps: [build]
+    cmds:
+      - node scripts/verify.mjs --write-screenshots

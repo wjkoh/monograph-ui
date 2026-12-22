@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Monograph UI · Pure-CSS Institutional Design System</title>
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/console.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-mark" href="index.html"><span class="brand-square">MU</span>Monograph UI</a>
+      <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="index.html">Gallery</a>
+        <a class="nav-tab" href="ghostteam-inbox.html">Ops Inbox</a>
+        <a class="nav-tab" href="quant-ops.html">Telemetry</a>
+        <a class="nav-tab" href="quant-ops-dark.html">Dark Mode</a>
+        <a class="nav-tab" href="pilot-deal-copilot.html">Deal &amp; A2UI</a>
+        <a class="nav-tab" href="ghostbook-chapter.html">Editorial</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="pill pill-ok">✓ Zero Build Step</span>
+        <span class="pill pill-info">● Strict CSP Safe</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Monograph UI Demo Gallery</h1>
+        <p class="page-sub">One zero-Node pure-CSS foundation unifying institutional dashboards, operator telemetry, client pilots, A2UI surfaces, and long-form technical chapters.</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn btn-primary" href="pilot-deal-copilot.html">Open Deal &amp; A2UI Demo →</a>
+      </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Kit specifications">
+      <div class="kpi-cell">
+        <div class="kpi-label">Bundle Footprint</div>
+        <div class="kpi-value">~22 KB</div>
+        <div class="kpi-meta">Pure CSS @layer · zero JS runtime</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Self-Hosted Fonts</div>
+        <div class="kpi-value">3 Families</div>
+        <div class="kpi-meta">Source Sans 3 · Literata · JetBrains Mono</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Themes Included</div>
+        <div class="kpi-value">Light · Dark</div>
+        <div class="kpi-meta">Plus pure #000 monochrome print</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Mobile &amp; A11y</div>
+        <div class="kpi-value">390px Ready</div>
+        <div class="kpi-meta">WCAG 2.1 AA · text-scale-lg support</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Live Demo Screens</h2>
+        <span class="section-meta">5 static HTML pages · zero inline styles or scripts</span>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Demo Screen</th>
+            <th>Stylesheets</th>
+            <th>Highlights</th>
+            <th>Theme</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="idx">1</td>
+            <td data-label="Screen">
+              <a class="row-title" href="ghostteam-inbox.html">Approval Inbox and Operations Console →</a>
+              <span class="row-sub">Agent control plane with KPI spend strip, inline form, Telegram preview, and reconciliation table</span>
+            </td>
+            <td data-label="Stylesheets"><code>tokens.css</code> + <code>console.css</code></td>
+            <td data-label="Highlights">7/5 workspace, tabular metrics, single primary CTA</td>
+            <td data-label="Theme"><span class="pill pill-info">● Light Paper</span></td>
+          </tr>
+          <tr>
+            <td class="idx">2</td>
+            <td data-label="Screen">
+              <a class="row-title" href="quant-ops.html">Autonomous Ledger and Book Telemetry →</a>
+              <span class="row-sub">Double-entry reconciled book metrics, active positions, and promotion guardrail band</span>
+            </td>
+            <td data-label="Stylesheets"><code>tokens.css</code> + <code>console.css</code></td>
+            <td data-label="Highlights">Right-aligned tabular figures, four semantic tones</td>
+            <td data-label="Theme"><span class="pill pill-info">● Light Paper</span></td>
+          </tr>
+          <tr>
+            <td class="idx">3</td>
+            <td data-label="Screen">
+              <a class="row-title" href="quant-ops-dark.html">Obsidian Dark Operator Console →</a>
+              <span class="row-sub">Same HTML markup with data-theme="dark" on the root element</span>
+            </td>
+            <td data-label="Stylesheets"><code>tokens.css</code> + <code>console.css</code></td>
+            <td data-label="Highlights">High-contrast obsidian surfaces, AA+ badges</td>
+            <td data-label="Theme"><span class="pill pill-ok">✓ Obsidian Dark</span></td>
+          </tr>
+          <tr>
+            <td class="idx">4</td>
+            <td data-label="Screen">
+              <a class="row-title" href="pilot-deal-copilot.html">Investment Committee Deal Review and A2UI Copilot →</a>
+              <span class="row-sub">4-pillar underwriting scorecard paired with an embedded ledger-backed A2UI surface</span>
+            </td>
+            <td data-label="Stylesheets"><code>tokens.css</code> + <code>console.css</code></td>
+            <td data-label="Highlights">Breadcrumb rail, callout band, inline A2UI block</td>
+            <td data-label="Theme"><span class="pill pill-info">● Light Paper</span></td>
+          </tr>
+          <tr>
+            <td class="idx">5</td>
+            <td data-label="Screen">
+              <a class="row-title" href="ghostbook-chapter.html">Editorial Technical Chapter →</a>
+              <span class="row-sub">Literata serif long-form reading measure with symmetric breakout quantitative table</span>
+            </td>
+            <td data-label="Stylesheets"><code>tokens.css</code> + <code>console.css</code> + <code>editorial.css</code></td>
+            <td data-label="Highlights">690px prose rail, 960px table breakout, print-ready</td>
+            <td data-label="Theme"><span class="pill pill-info">● Editorial</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

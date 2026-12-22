@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GhostTeam Control Plane · Monograph UI</title>
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/console.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-mark" href="index.html"><span class="brand-square">GT</span>GhostTeam</a>
+      <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="#">Approval Inbox <span class="pill-count">3</span></a>
+        <a class="nav-tab" href="#">Dev Pipeline</a>
+        <a class="nav-tab" href="#">Activity</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="pill pill-ok">● Policy Engine Active</span>
+        <button class="btn btn-danger-ghost" type="button">Pause Outbound</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Approval Inbox and Operations</h1>
+        <p class="page-sub">All outbound Telegram messages, opinion reconciliations, and pull request dispatches pass fail-closed through internal/policy.Engine.</p>
+      </div>
+      <div class="page-actions">
+        <div class="seg-group" role="group" aria-label="Filter">
+          <button class="seg-btn active" type="button">Pending</button>
+          <button class="seg-btn" type="button">Decided</button>
+        </div>
+        <button class="btn" type="button">Dispatch Dev Task</button>
+      </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Operations summary">
+      <div class="kpi-cell">
+        <div class="kpi-label">Today LLM Spend</div>
+        <div class="kpi-value">$1.42</div>
+        <div class="kpi-meta">48 calls · Gemini 4 Neon</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">7-Day LLM Spend</div>
+        <div class="kpi-value">$9.86</div>
+        <div class="kpi-meta">314 calls · 0 fallbacks</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">PR Review Gate</div>
+        <div class="kpi-value">2 Active</div>
+        <div class="kpi-meta">Peak $1.24 / $25.00 cap</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">External Issue Cap</div>
+        <div class="kpi-value">1 / 2</div>
+        <div class="kpi-meta">3 golden evals recorded</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">1. Proactive Outreach Draft · apr_dm_02</h2>
+        <span class="section-meta"><span class="pill pill-info">● Proactive DM</span> &nbsp; Recipient: Bob Jones · Ticket T1-042</span>
+      </div>
+
+      <div class="grid-7-5">
+        <div class="paper-panel">
+          <div class="field">
+            <label for="draft-body">Message Body</label>
+            <textarea id="draft-body" class="textarea">Bob, can you confirm the read-replica failover timeout for v1.2 before Friday's release cut?
+
+Reference: Chapter 4 Reliability and Rollouts</textarea>
+          </div>
+          <div class="field">
+            <label for="draft-reason">Redraft Guidance or Rejection Reason</label>
+            <input id="draft-reason" class="input" type="text" placeholder="Optional instructions for redraft or rejection audit log" />
+          </div>
+          <div class="record-actions">
+            <button class="btn btn-primary" type="button">Approve and Send</button>
+            <button class="btn" type="button">Redraft with AI</button>
+            <button class="btn btn-danger-ghost" type="button">Reject</button>
+          </div>
+        </div>
+
+        <div class="tg-stage">
+          <div class="tg-stage-head">
+            <span>Live Telegram Preview</span>
+            <span class="num">136 chars</span>
+          </div>
+          <div class="tg-bubble">
+            <div class="tg-sender">GhostTeam</div>
+            Bob, can you confirm the read-replica failover timeout for v1.2 before Friday's release cut?<br /><br />
+            <a href="#">Chapter 4: Reliability and Rollouts ↗</a>
+          </div>
+          <div class="tg-kb">
+            <span class="tg-kb-btn">Keep 15s timeout</span>
+            <span class="tg-kb-btn">Lower to 5s</span>
+            <span class="tg-kb-btn">Discuss in sync</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">2. Opinion Reconciliation · apr_rec_01</h2>
+        <span class="section-meta"><span class="pill pill-warn">▲ Conflict</span> &nbsp; Chapter 04-reliability</span>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Position</th>
+            <th>Source</th>
+            <th>Summary</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="idx">1</td>
+            <td data-label="Position"><span class="row-title">Position A</span></td>
+            <td data-label="Source">Alice Smith</td>
+            <td data-label="Summary">Keep single-writer SQLite WAL with hourly GCS backups through Phase 1.</td>
+            <td data-label="Status"><span class="pill pill-info">● Recorded</span></td>
+          </tr>
+          <tr>
+            <td class="idx">2</td>
+            <td data-label="Position"><span class="row-title">Position B</span></td>
+            <td data-label="Source">Bob Jones</td>
+            <td data-label="Summary">Migrate to multi-region managed Postgres before external beta launch.</td>
+            <td data-label="Status"><span class="pill pill-info">● Recorded</span></td>
+          </tr>
+          <tr>
+            <td class="idx">3</td>
+            <td data-label="Position"><span class="row-title">Proposed Synthesis</span></td>
+            <td data-label="Source">Compiler Agent</td>
+            <td data-label="Summary">Keep SQLite WAL for Phase 1 operational simplicity; migrate to Postgres when sustained writes exceed 500 QPS.</td>
+            <td data-label="Status"><span class="pill pill-ok">✓ Recommended</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="record-actions">
+        <button class="btn" type="button">Adopt Synthesis</button>
+        <button class="btn" type="button">Adopt A</button>
+        <button class="btn" type="button">Adopt B</button>
+        <button class="btn" type="button">Ask Both</button>
+        <button class="btn btn-danger-ghost" type="button">Reject</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+/* Editorial Reading Preset: Collaborative Books and Long-Form Technical Essays */
+
+@layer layout {
+  .editorial-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px var(--gutter) 72px;
+  }
+  .editorial-prose {
+    max-width: 690px;
+    margin: 0 auto;
+    font-family: var(--font-serif);
+    font-size: clamp(1.09375rem, 1.05rem + 0.18vw, 1.1875rem);
+    line-height: 1.68;
+    color: var(--ink);
+  }
+  .editorial-breakout {
+    max-width: 960px;
+    margin: 28px auto;
+  }
+}
+
+@layer components {
+  .editorial-kicker {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--brand-link);
+    margin-bottom: 8px;
+  }
+  .editorial-h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 2.2vw, 2.375rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .editorial-byline {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--muted);
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .editorial-prose h2 {
+    font-family: var(--font-serif);
+    font-size: 1.4375rem;
+    font-weight: 600;
+    margin: 32px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .editorial-prose h3 {
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    margin: 24px 0 8px;
+    color: var(--ink);
+  }
+  .editorial-prose p {
+    margin: 0 0 16px;
+  }
+  .editorial-prose ul,
+  .editorial-prose ol {
+    margin: 0 0 16px;
+    padding-left: 1.4em;
+  }
+  .editorial-prose li {
+    margin-bottom: 6px;
+  }
+  .editorial-prose blockquote {
+    margin: 20px 0;
+    padding: 4px 0 4px 16px;
+    border-left: 3px solid var(--line-strong);
+    color: var(--ink-2);
+  }
+  .editorial-prose pre {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 18px 0;
+  }
+  .editorial-prose pre code {
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
+  }
+  .editorial-note {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    border-left: 3px solid var(--brand);
+    background: var(--bg-paper);
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 18px;
+    margin: 22px 0;
+  }
+  .editorial-caption {
+    font-family: var(--font-sans);
+    font-size: 0.78125rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+}

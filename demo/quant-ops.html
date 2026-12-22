@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Autonomous Ledger Telemetry · Monograph UI</title>
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/console.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-mark" href="index.html"><span class="brand-square">QE</span>Acme Quant Engine</a>
+      <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="#">Book Overview</a>
+        <a class="nav-tab" href="#">Yield Core</a>
+        <a class="nav-tab" href="#">Convex Sleeve</a>
+        <a class="nav-tab" href="#">Ledger Audit</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="pill pill-ok">✓ hledger --strict OK</span>
+        <span class="pill pill-warn">▲ Shadow Mode · SIGNING_ENABLED=false</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Complete-Market Book Telemetry</h1>
+        <p class="page-sub">Atomic snapshot reconciled against pure-ASCII double-entry hledger journals within $0.00 drift.</p>
+      </div>
+      <div class="page-actions">
+        <div class="seg-group" role="group" aria-label="Book">
+          <button class="seg-btn active" type="button">pilot_35k</button>
+          <button class="seg-btn" type="button">pilot_10k</button>
+          <button class="seg-btn" type="button">inst_35m</button>
+        </div>
+        <button class="btn btn-primary" type="button">Export Strict Journal</button>
+      </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Book KPIs">
+      <div class="kpi-cell">
+        <div class="kpi-label">Total Book NAV</div>
+        <div class="kpi-value">$36,418.20</div>
+        <div class="kpi-meta">+4.05% inception · $0.00 drift</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Safe Yield Core (80%)</div>
+        <div class="kpi-value">$29,140.00</div>
+        <div class="kpi-meta">4.92% net APY · audited cash vault</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Convex Sleeve (20%)</div>
+        <div class="kpi-value">$7,278.20</div>
+        <div class="kpi-meta">4 open positions · 2 free-rolled</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Fiduciary Guardrails</div>
+        <div class="kpi-value">100% Pass</div>
+        <div class="kpi-meta">Contract allowlist · AST guard green</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Active Positions and Catalyst Signals</h2>
+        <span class="section-meta">Updated 2026-12-22 01:45 PST · Deterministic replay hash 7c29f4a</span>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Sleeve and Instrument</th>
+            <th>Signal Status</th>
+            <th class="num">Allocation</th>
+            <th class="num">Entry / Mark</th>
+            <th class="num">Unrealized P&amp;L</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="idx">1</td>
+            <td data-label="Instrument">
+              <a class="row-title" href="#">Audited Short-Duration Treasury Vault →</a>
+              <span class="row-sub">Safe Yield Core · Auto-refill active · Checksum verified</span>
+            </td>
+            <td data-label="Status"><span class="pill pill-ok">✓ Verified</span></td>
+            <td class="num" data-label="Allocation">$29,140.00</td>
+            <td class="num" data-label="Entry / Mark">1.000 / 1.000</td>
+            <td class="num" data-label="Unrealized P&amp;L">+$940.12</td>
+          </tr>
+          <tr>
+            <td class="idx">2</td>
+            <td data-label="Instrument">
+              <a class="row-title" href="#">Hop-3 Substrate Bottleneck · Lead-Time Proxy →</a>
+              <span class="row-sub">Convex Sleeve · 3x free-roll partial exit executed</span>
+            </td>
+            <td data-label="Status"><span class="pill pill-ok">✓ Free-Rolled</span></td>
+            <td class="num" data-label="Allocation">$3,120.50</td>
+            <td class="num" data-label="Entry / Mark">0.14 / 0.43</td>
+            <td class="num" data-label="Unrealized P&amp;L">+$642.80</td>
+          </tr>
+          <tr>
+            <td class="idx">3</td>
+            <td data-label="Instrument">
+              <a class="row-title" href="#">Thermal Interface Supply Stress Catalyst →</a>
+              <span class="row-sub">Convex Sleeve · Statutory filing confirmed across 2 locales</span>
+            </td>
+            <td data-label="Status"><span class="pill pill-warn">▲ Watch Band</span></td>
+            <td class="num" data-label="Allocation">$2,480.00</td>
+            <td class="num" data-label="Entry / Mark">0.21 / 0.19</td>
+            <td class="num" data-label="Unrealized P&amp;L">-$112.40</td>
+          </tr>
+          <tr>
+            <td class="idx">4</td>
+            <td data-label="Instrument">
+              <a class="row-title" href="#">Macro Rate-Spread Hedge · 2027 Q2 Binary →</a>
+              <span class="row-sub">Convex Sleeve · Breach guard paused pending F2 audit</span>
+            </td>
+            <td data-label="Status"><span class="pill pill-bad">■ Veto Hold</span></td>
+            <td class="num" data-label="Allocation">$1,677.70</td>
+            <td class="num" data-label="Entry / Mark">0.18 / 0.14</td>
+            <td class="num" data-label="Unrealized P&amp;L">-$52.32</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="callout-brand">
+      <p><strong>Promotion Perimeter:</strong> Shadow soak is green across 14 consecutive days with zero reconciliation drift. Live signing remains disabled until an administrator promotes a tagged <code>vX.Y.Z</code> release.</p>
+      <a class="btn" href="#">Inspect Replay Diff →</a>
+    </div>
+  </main>
+</body>
+</html>
